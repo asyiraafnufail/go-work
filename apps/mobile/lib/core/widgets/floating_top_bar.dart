@@ -8,16 +8,20 @@ class FloatingTopBar extends StatelessWidget {
     super.key,
     required this.title,
     this.showBrandIcon = false,
+    this.showBackButton = false,
+    this.showProfileAction = true,
   });
 
   final String title;
   final bool showBrandIcon;
+  final bool showBackButton;
+  final bool showProfileAction;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
@@ -32,7 +36,22 @@ class FloatingTopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          if (showBrandIcon) ...[
+          if (showBackButton) ...[
+            InkWell(
+              onTap: () => context.pop(),
+              borderRadius: BorderRadius.circular(999),
+              child: const CircleAvatar(
+                radius: 17,
+                backgroundColor: Color(0xFFF1F5F9),
+                child: Icon(
+                  Icons.arrow_back_rounded,
+                  size: 18,
+                  color: AppTheme.slateDark,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+          ] else if (showBrandIcon) ...[
             Container(
               width: 34,
               height: 34,
@@ -58,19 +77,20 @@ class FloatingTopBar extends StatelessWidget {
               ),
             ),
           ),
-          InkWell(
-            onTap: () => context.push('/profile'),
-            borderRadius: BorderRadius.circular(999),
-            child: const CircleAvatar(
-              radius: 17,
-              backgroundColor: Color(0xFFEEF2FF),
-              child: Icon(
-                Icons.person_rounded,
-                size: 19,
-                color: AppTheme.primary,
+          if (showProfileAction)
+            InkWell(
+              onTap: () => context.push('/profile'),
+              borderRadius: BorderRadius.circular(999),
+              child: const CircleAvatar(
+                radius: 17,
+                backgroundColor: Color(0xFFEEF2FF),
+                child: Icon(
+                  Icons.person_rounded,
+                  size: 19,
+                  color: AppTheme.primary,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/floating_top_bar.dart';
 import '../../services/device_service.dart';
 
 class DeviceRegistrationScreen extends StatefulWidget {
@@ -53,36 +54,60 @@ class _DeviceRegistrationScreenState extends State<DeviceRegistrationScreen> {
         : '${_installationId!.substring(0, 8)}••••${_installationId!.substring(_installationId!.length - 4)}';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Device Registration')),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
+      body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Card(
+            const FloatingTopBar(
+              title: 'Device Registration',
+              showBackButton: true,
+              showProfileAction: false,
+            ),
+            Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Installation ID',
-                        style: Theme.of(context).textTheme.titleSmall),
-                    const SizedBox(height: 4),
-                    Text(masked),
-                    const SizedBox(height: 8),
-                    Text('Platform: ${_deviceService.platform}'),
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Installation ID',
+                                style: Theme.of(context).textTheme.titleSmall),
+                            const SizedBox(height: 6),
+                            Text(
+                              masked,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text('Platform: ${_deviceService.platform}'),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    if (_status != null) ...[
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Text(_status!),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    FilledButton(
+                      onPressed: _loading ? null : _register,
+                      child: Text(
+                          _loading ? 'Registering...' : 'Register This Device'),
+                    ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            if (_status != null) ...[
-              Text(_status!),
-              const SizedBox(height: 12),
-            ],
-            FilledButton(
-              onPressed: _loading ? null : _register,
-              child: Text(_loading ? 'Registering...' : 'Register This Device'),
             ),
           ],
         ),
