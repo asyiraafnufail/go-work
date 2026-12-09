@@ -14,14 +14,13 @@ class AttendanceHistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final historyAsync = ref.watch(attendanceHistoryProvider);
 
+    final topOffset = MediaQuery.of(context).padding.top + 82;
+
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const FloatingTopBar(title: 'Attendance History'),
-            Expanded(
-              child: RefreshIndicator(
+      body: Stack(
+        children: [
+          RefreshIndicator(
+            edgeOffset: topOffset,
         onRefresh: () async => ref.invalidate(attendanceHistoryProvider),
         child: historyAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -39,7 +38,7 @@ class AttendanceHistoryScreen extends ConsumerWidget {
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
+              padding: EdgeInsets.fromLTRB(16, topOffset, 16, 112),
               itemCount: records.length,
               separatorBuilder: (_, __) => const SizedBox(height: 10),
               itemBuilder: (context, i) {
@@ -95,9 +94,16 @@ class AttendanceHistoryScreen extends ConsumerWidget {
           },
         ),
       ),
+          const Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: FloatingTopBar(title: 'Attendance History'),
+            ),
           ),
         ],
-      ),
       ),
     );
   }

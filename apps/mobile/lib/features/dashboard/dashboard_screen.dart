@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/constants/error_helper.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/floating_top_bar.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../models/attendance_models.dart';
@@ -67,14 +68,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       );
       ref.invalidate(attendanceHistoryProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isCheckOut
-                  ? 'Checked out (${result['distance_meters']}m from office)'
-                  : 'Checked in: ${result['status']} (${result['distance_meters']}m from office)',
-            ),
-          ),
+        AppToast.show(
+          context,
+          message: isCheckOut
+              ? 'Checked out (${result['distance_meters']}m from office)'
+              : 'Checked in: ${result['status']} (${result['distance_meters']}m from office)',
         );
       }
     } catch (e) {
@@ -82,18 +80,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         final msg = friendlyErrorMessage(e);
         final needsDevice = msg.toLowerCase().contains('not registered') ||
             msg.toLowerCase().contains('revoked');
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(msg),
-            backgroundColor: Colors.red.shade700,
-            action: needsDevice
-                ? SnackBarAction(
-                    label: 'Register Device',
-                    textColor: Colors.white,
-                    onPressed: () => context.push('/device'),
-                  )
-                : null,
-          ),
+        AppToast.show(
+          context,
+          message: msg,
+          isError: true,
+          actionLabel: needsDevice ? 'Register' : null,
+          onAction: needsDevice ? () => context.push('/device') : null,
         );
       }
     } finally {
@@ -107,46 +99,45 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final scheduleAsync = ref.watch(scheduleProvider);
     final historyAsync = ref.watch(attendanceHistoryProvider);
 
+    final topOffset = MediaQuery.of(context).padding.top + 82;
+
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const FloatingTopBar(title: 'Go-Work', showBrandIcon: true),
-            Expanded(
-              child: profileAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (err, _) => Center(child: Text('Error: $err')),
-                data: (profile) {
-                  if (profile == null) {
-                    return const Center(child: Text('No profile loaded.'));
-                  }
+      body: Stack(
+        children: [
+          profileAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (err, _) => Center(child: Text('Error: $err')),
+            data: (profile) {
+              if (profile == null) {
+                return const Center(child: Text('No profile loaded.'));
+              }
 
-                  final shifts = scheduleAsync.valueOrNull ?? [];
-                  final todayShift = shifts.isNotEmpty ? shifts.first : null;
-                  final records = historyAsync.valueOrNull ?? [];
-                  final todaySession = todayShift == null
-                      ? null
-                      : records
-                          .where((r) => r.scheduledShiftId == todayShift.id)
-                          .firstOrNull;
+              final shifts = scheduleAsync.valueOrNull ?? [];
+              final todayShift = shifts.isNotEmpty ? shifts.first : null;
+              final records = historyAsync.valueOrNull ?? [];
+              final todaySession = todayShift == null
+                  ? null
+                  : records
+                      .where((r) => r.scheduledShiftId == todayShift.id)
+                      .firstOrNull;
 
-                  final hasCheckedIn = todaySession?.checkInAt != null;
-                  final hasCheckedOut = todaySession?.checkOutAt != null;
-                  final checkInStr = todaySession?.checkInAt != null
-                      ? DateFormat('HH:mm')
-                          .format(todaySession!.checkInAt!.toLocal())
-                      : '--:--';
-                  final checkOutStr = todaySession?.checkOutAt != null
-                      ? DateFormat('HH:mm')
-                          .format(todaySession!.checkOutAt!.toLocal())
-                      : '--:--';
+              final hasCheckedIn = todaySession?.checkInAt != null;
+              final hasCheckedOut = todaySession?.checkOutAt != null;
+              final checkInStr = todaySession?.checkInAt != null
+                  ? DateFormat('HH:mm')
+                      .format(todaySession!.checkInAt!.toLocal())
+                  : '--:--';
+              final checkOutStr = todaySession?.checkOutAt != null
+                  ? DateFormat('HH:mm')
+                      .format(todaySession!.checkOutAt!.toLocal())
+                  : '--:--';
 
-                  return RefreshIndicator(
-                    onRefresh: _refresh,
-                    child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
-                      children: [
+              return RefreshIndicator(
+                edgeOffset: topOffset,
+                onRefresh: _refresh,
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(16, topOffset, 16, 112),
+                  children: [
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -340,9 +331,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           );
         },
       ),
+          const Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: FloatingTopBar(title: 'Go-Work', showBrandIcon: true),
+            ),
           ),
         ],
-      ),
       ),
     );
   }

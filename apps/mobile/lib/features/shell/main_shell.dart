@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/error_helper.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../repositories/attendance_repository.dart';
 import '../dashboard/dashboard_screen.dart';
 
@@ -134,23 +135,24 @@ class MainShell extends ConsumerWidget {
       );
       ref.invalidate(attendanceHistoryProvider);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isCheckOut
-                  ? 'Checked out (${result['distance_meters']}m from office)'
-                  : 'Checked in: ${result['status']} (${result['distance_meters']}m from office)',
-            ),
-          ),
+        AppToast.show(
+          context,
+          message: isCheckOut
+              ? 'Checked out (${result['distance_meters']}m from office)'
+              : 'Checked in: ${result['status']} (${result['distance_meters']}m from office)',
         );
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(friendlyErrorMessage(e)),
-            backgroundColor: Colors.red.shade700,
-          ),
+        final msg = friendlyErrorMessage(e);
+        final needsDevice = msg.toLowerCase().contains('not registered') ||
+            msg.toLowerCase().contains('revoked');
+        AppToast.show(
+          context,
+          message: msg,
+          isError: true,
+          actionLabel: needsDevice ? 'Register' : null,
+          onAction: needsDevice ? () => context.push('/device') : null,
         );
       }
     }

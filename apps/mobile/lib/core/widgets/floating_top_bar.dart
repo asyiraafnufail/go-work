@@ -24,7 +24,7 @@ class FloatingTopBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(999),
         border: Border.all(color: AppTheme.border),
         boxShadow: const [
           BoxShadow(

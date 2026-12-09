@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/error_helper.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_toast.dart';
 import 'auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -40,7 +41,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           .signIn(_emailController.text.trim(), _passwordController.text);
       if (mounted) context.go('/');
     } catch (e) {
-      setState(() => _error = friendlyErrorMessage(e));
+      final msg = friendlyErrorMessage(e);
+      setState(() => _error = msg);
+      if (mounted) AppToast.show(context, message: msg, isError: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }

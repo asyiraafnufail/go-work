@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/error_helper.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/floating_top_bar.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../models/hr_models.dart';
@@ -64,18 +65,11 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
       _leaveReasonCtrl.clear();
       ref.invalidate(myLeaveRequestsProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Leave request submitted.')),
-        );
+        AppToast.show(context, message: 'Leave request submitted.');
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(friendlyErrorMessage(e)),
-            backgroundColor: Colors.red.shade700,
-          ),
-        );
+        AppToast.show(context, message: friendlyErrorMessage(e), isError: true);
       }
     } finally {
       if (mounted) setState(() => _submittingLeave = false);
@@ -89,11 +83,10 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     final endAt = DateTime(
         _otDate.year, _otDate.month, _otDate.day, _otEnd.hour, _otEnd.minute);
     if (!endAt.isAfter(startAt)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('End time must be after start time.'),
-          backgroundColor: Colors.red.shade700,
-        ),
+      AppToast.show(
+        context,
+        message: 'End time must be after start time.',
+        isError: true,
       );
       return;
     }
@@ -109,18 +102,11 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
       _otReasonCtrl.clear();
       ref.invalidate(myOvertimeRequestsProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Overtime request submitted.')),
-        );
+        AppToast.show(context, message: 'Overtime request submitted.');
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(friendlyErrorMessage(e)),
-            backgroundColor: Colors.red.shade700,
-          ),
-        );
+        AppToast.show(context, message: friendlyErrorMessage(e), isError: true);
       }
     } finally {
       if (mounted) setState(() => _submittingOt = false);
