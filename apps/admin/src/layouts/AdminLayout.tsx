@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   FileCheck2,
   ShieldCheck,
+  BarChart3,
   Settings,
   LogOut,
   Menu,
@@ -53,6 +54,10 @@ export function AdminLayout() {
       <NavLink to="/security" className={linkClass}>
         <ShieldCheck className="w-4 h-4" />
         Security &amp; QR
+      </NavLink>
+      <NavLink to="/reports" className={linkClass}>
+        <BarChart3 className="w-4 h-4" />
+        Reports
       </NavLink>
       <NavLink to="/settings" className={linkClass}>
         <Settings className="w-4 h-4" />

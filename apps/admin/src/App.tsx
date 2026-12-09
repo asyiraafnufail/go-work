@@ -8,6 +8,7 @@ import { ShiftsPage } from './pages/ShiftsPage';
 import { AttendancePage } from './pages/AttendancePage';
 import { HrRequestsPage } from './pages/HrRequestsPage';
 import { SecurityPage } from './pages/SecurityPage';
+import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { LoginPage } from './pages/LoginPage';
 
@@ -56,6 +57,7 @@ function ProtectedRoutes() {
         <Route path="/attendance" element={<AttendancePage />} />
         <Route path="/requests" element={<HrRequestsPage />} />
         <Route path="/security" element={<SecurityPage />} />
+        <Route path="/reports" element={<ReportsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
