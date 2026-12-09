@@ -14,7 +14,23 @@ class AttendanceHistoryScreen extends ConsumerWidget {
     final historyAsync = ref.watch(attendanceHistoryProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Attendance History')),
+      appBar: AppBar(
+        title: const Text('Attendance History'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton(
+              onPressed: () => context.push('/profile'),
+              icon: const CircleAvatar(
+                radius: 16,
+                backgroundColor: Color(0xFFEEF2FF),
+                child: Icon(Icons.person_rounded,
+                    size: 18, color: Color(0xFF4F46E5)),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(attendanceHistoryProvider),
         child: historyAsync.when(
@@ -47,7 +63,7 @@ class AttendanceHistoryScreen extends ConsumerWidget {
 
                 return Card(
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(24),
                     onTap: () => context.push('/attendance/${r.id}'),
                     child: Padding(
                       padding: const EdgeInsets.all(14),

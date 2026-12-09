@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/constants/error_helper.dart';
 import '../../core/widgets/status_badge.dart';
@@ -137,6 +138,20 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('HR Requests'),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: IconButton(
+                onPressed: () => context.push('/profile'),
+                icon: const CircleAvatar(
+                  radius: 16,
+                  backgroundColor: Color(0xFFEEF2FF),
+                  child: Icon(Icons.person_rounded,
+                      size: 18, color: Color(0xFF4F46E5)),
+                ),
+              ),
+            ),
+          ],
           bottom: const TabBar(
             tabs: [Tab(text: 'Leave'), Tab(text: 'Overtime')],
           ),

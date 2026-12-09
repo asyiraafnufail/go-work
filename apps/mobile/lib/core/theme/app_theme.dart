@@ -31,7 +31,7 @@ class AppTheme {
           elevation: 0,
           margin: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(24),
             side: const BorderSide(color: border),
           ),
         ),
@@ -39,17 +39,17 @@ class AppTheme {
           filled: true,
           fillColor: const Color(0xFFF8FAFC),
           contentPadding:
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             borderSide: const BorderSide(color: border),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             borderSide: const BorderSide(color: border),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             borderSide: const BorderSide(color: primary, width: 1.5),
           ),
         ),
@@ -57,10 +57,8 @@ class AppTheme {
           style: FilledButton.styleFrom(
             backgroundColor: primary,
             foregroundColor: Colors.white,
-            minimumSize: const Size(0, 48),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            minimumSize: const Size(0, 50),
+            shape: const StadiumBorder(),
             textStyle: const TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 15,
@@ -70,32 +68,23 @@ class AppTheme {
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
             foregroundColor: slateDark,
-            minimumSize: const Size(0, 46),
+            minimumSize: const Size(0, 50),
             side: const BorderSide(color: border),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            shape: const StadiumBorder(),
             textStyle: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
-        navigationBarTheme: NavigationBarThemeData(
+        floatingActionButtonTheme: const FloatingActionButtonThemeData(
+          backgroundColor: primary,
+          foregroundColor: Colors.white,
+          shape: CircleBorder(),
+          elevation: 3,
+        ),
+        bottomSheetTheme: const BottomSheetThemeData(
           backgroundColor: Colors.white,
-          elevation: 4,
-          indicatorColor: const Color(0xFFEEF2FF),
-          labelTextStyle: WidgetStateProperty.resolveWith((states) {
-            final selected = states.contains(WidgetState.selected);
-            return TextStyle(
-              fontSize: 11,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-              color: selected ? primary : const Color(0xFF64748B),
-            );
-          }),
-          iconTheme: WidgetStateProperty.resolveWith((states) {
-            final selected = states.contains(WidgetState.selected);
-            return IconThemeData(
-              color: selected ? primary : const Color(0xFF64748B),
-            );
-          }),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
         ),
       );
 }

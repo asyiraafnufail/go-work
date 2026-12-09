@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -14,7 +15,23 @@ class ScheduleScreen extends ConsumerWidget {
     final scheduleAsync = ref.watch(scheduleProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Work Schedule')),
+      appBar: AppBar(
+        title: const Text('Work Schedule'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton(
+              onPressed: () => context.push('/profile'),
+              icon: const CircleAvatar(
+                radius: 16,
+                backgroundColor: Color(0xFFEEF2FF),
+                child: Icon(Icons.person_rounded,
+                    size: 18, color: AppTheme.primary),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(scheduleProvider),
         child: scheduleAsync.when(

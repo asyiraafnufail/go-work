@@ -107,7 +107,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final historyAsync = ref.watch(attendanceHistoryProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Go-Work')),
+      appBar: AppBar(
+        title: const Text('Go-Work'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: IconButton(
+              onPressed: () => context.push('/profile'),
+              icon: const CircleAvatar(
+                radius: 16,
+                backgroundColor: Color(0xFFEEF2FF),
+                child: Icon(Icons.person_rounded,
+                    size: 18, color: AppTheme.primary),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(child: Text('Error: $err')),
@@ -147,7 +163,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(24),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -367,7 +383,7 @@ class _TimeBox extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppTheme.border),
       ),
       child: Column(
