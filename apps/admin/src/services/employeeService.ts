@@ -9,7 +9,19 @@ export const employeeService = {
       .from('profiles')
       .select('id, company_id, department_id, employee_code, full_name, email, role, is_active, annual_leave_quota, departments(name)')
       .order('employee_code', { ascending: true });
-    if (error) throw error;
+    if (error) {
+      let msg = error.message;
+      try {
+        const ctx = (error as unknown as { context?: { json?: () => Promise<ApiResponse<unknown>> } }).context;
+        if (ctx?.json) {
+          const parsed = await ctx.json();
+          if (parsed?.error?.message) msg = parsed.error.message;
+        }
+      } catch {
+        // fallback to default error.message
+      }
+      throw new Error(msg);
+    }
 
     return (data ?? []).map((row) => {
       const dept = row.departments as unknown as { name: string } | null;
@@ -33,7 +45,19 @@ export const employeeService = {
     const { data, error } = await supabase.functions.invoke('admin-create-employee', {
       body: input,
     });
-    if (error) throw error;
+    if (error) {
+      let msg = error.message;
+      try {
+        const ctx = (error as unknown as { context?: { json?: () => Promise<ApiResponse<unknown>> } }).context;
+        if (ctx?.json) {
+          const parsed = await ctx.json();
+          if (parsed?.error?.message) msg = parsed.error.message;
+        }
+      } catch {
+        // fallback to default error.message
+      }
+      throw new Error(msg);
+    }
     const res = data as ApiResponse<EmployeeProfile>;
     if (!res.success || !res.data) {
       throw new Error(res.error?.message ?? 'Failed to create employee.');
@@ -54,7 +78,19 @@ export const employeeService = {
         annual_leave_quota: updates.annual_leave_quota,
       })
       .eq('id', id);
-    if (error) throw error;
+    if (error) {
+      let msg = error.message;
+      try {
+        const ctx = (error as unknown as { context?: { json?: () => Promise<ApiResponse<unknown>> } }).context;
+        if (ctx?.json) {
+          const parsed = await ctx.json();
+          if (parsed?.error?.message) msg = parsed.error.message;
+        }
+      } catch {
+        // fallback to default error.message
+      }
+      throw new Error(msg);
+    }
   },
 
   async updateEmployeeRole(employeeId: string, newRole: UserRole, reason?: string): Promise<void> {
@@ -64,7 +100,19 @@ export const employeeService = {
       p_new_role: newRole,
       p_reason: reason ?? null,
     });
-    if (error) throw error;
+    if (error) {
+      let msg = error.message;
+      try {
+        const ctx = (error as unknown as { context?: { json?: () => Promise<ApiResponse<unknown>> } }).context;
+        if (ctx?.json) {
+          const parsed = await ctx.json();
+          if (parsed?.error?.message) msg = parsed.error.message;
+        }
+      } catch {
+        // fallback to default error.message
+      }
+      throw new Error(msg);
+    }
     const res = data as ApiResponse<unknown>;
     if (!res.success) throw new Error(res.error?.message ?? 'Failed to update role.');
   },
@@ -76,7 +124,19 @@ export const employeeService = {
       p_is_active: isActive,
       p_reason: reason ?? null,
     });
-    if (error) throw error;
+    if (error) {
+      let msg = error.message;
+      try {
+        const ctx = (error as unknown as { context?: { json?: () => Promise<ApiResponse<unknown>> } }).context;
+        if (ctx?.json) {
+          const parsed = await ctx.json();
+          if (parsed?.error?.message) msg = parsed.error.message;
+        }
+      } catch {
+        // fallback to default error.message
+      }
+      throw new Error(msg);
+    }
     const res = data as ApiResponse<unknown>;
     if (!res.success) throw new Error(res.error?.message ?? 'Failed to update status.');
   },
