@@ -121,27 +121,28 @@ begin
       and s.status <> 'cancelled'
     left join public.attendance_sessions a on a.scheduled_shift_id = s.id
     where p.is_active = true
+  ),
+  grouped as (
+    select
+      employee_id,
+      employee_code,
+      full_name,
+      department_name,
+      count(shift_id)::integer as total_shifts,
+      count(*) filter (where eff_status = 'present')::integer as present_days,
+      count(*) filter (where eff_status = 'late')::integer as late_days,
+      count(*) filter (where eff_status = 'absent')::integer as absent_days,
+      count(*) filter (where eff_status = 'on_leave')::integer as on_leave_days,
+      count(*) filter (where eff_status = 'needs_review')::integer as needs_review_days,
+      coalesce(sum(late_minutes), 0)::integer as total_late_minutes,
+      coalesce(sum(early_leave_minutes), 0)::integer as total_early_leave_minutes,
+      coalesce(sum(overtime_minutes), 0)::integer as total_overtime_minutes
+    from base
+    group by employee_id, employee_code, full_name, department_name
   )
-  select coalesce(jsonb_agg(
-    jsonb_build_object(
-      'employee_id', employee_id,
-      'employee_code', employee_code,
-      'full_name', full_name,
-      'department_name', department_name,
-      'total_shifts', count(shift_id),
-      'present_days', count(*) filter (where eff_status = 'present'),
-      'late_days', count(*) filter (where eff_status = 'late'),
-      'absent_days', count(*) filter (where eff_status = 'absent'),
-      'on_leave_days', count(*) filter (where eff_status = 'on_leave'),
-      'needs_review_days', count(*) filter (where eff_status = 'needs_review'),
-      'total_late_minutes', coalesce(sum(late_minutes), 0),
-      'total_early_leave_minutes', coalesce(sum(early_leave_minutes), 0),
-      'total_overtime_minutes', coalesce(sum(overtime_minutes), 0)
-    ) order by employee_code asc
-  ), '[]'::jsonb)
+  select coalesce(jsonb_agg(to_jsonb(g.*) order by g.employee_code asc), '[]'::jsonb)
   into v_rows
-  from base
-  group by employee_id, employee_code, full_name, department_name;
+  from grouped g;
 
   return jsonb_build_object('success', true, 'data', v_rows, 'error', null);
 end;

@@ -92,3 +92,44 @@ begin
     on conflict (id) do nothing;
   end loop;
 end $$;
+
+-- Phase 2: Default Shift Templates & Sample Today Shifts
+do $$
+declare
+  v_company_id uuid := '11111111-1111-1111-1111-111111111111';
+  v_tpl_morning uuid := '44444444-4444-4444-4444-444444444401';
+  v_tpl_afternoon uuid := '44444444-4444-4444-4444-444444444402';
+  v_tpl_night uuid := '44444444-4444-4444-4444-444444444403';
+  v_today date := (now() at time zone 'Asia/Jakarta')::date;
+begin
+  insert into public.shift_templates (id, company_id, name, start_time, end_time, break_minutes, grace_minutes, early_checkin_minutes)
+  values
+    (v_tpl_morning,   v_company_id, 'Morning',   '07:00', '15:00', 60, 15, 60),
+    (v_tpl_afternoon, v_company_id, 'Afternoon', '15:00', '23:00', 60, 15, 60),
+    (v_tpl_night,     v_company_id, 'Night',     '23:00', '07:00', 60, 15, 60)
+  on conflict (id) do nothing;
+
+  insert into public.scheduled_shifts (company_id, employee_id, shift_template_id, work_date, starts_at, ends_at)
+  select v_company_id, '33333333-3333-3333-3333-333333333304', v_tpl_morning, v_today,
+         (v_today + time '07:00') at time zone 'Asia/Jakarta', (v_today + time '15:00') at time zone 'Asia/Jakarta'
+  where not exists (
+    select 1 from public.scheduled_shifts
+    where employee_id = '33333333-3333-3333-3333-333333333304' and work_date = v_today and status <> 'cancelled'
+  );
+
+  insert into public.scheduled_shifts (company_id, employee_id, shift_template_id, work_date, starts_at, ends_at)
+  select v_company_id, '33333333-3333-3333-3333-333333333305', v_tpl_night, v_today,
+         (v_today + time '23:00') at time zone 'Asia/Jakarta', ((v_today + 1) + time '07:00') at time zone 'Asia/Jakarta'
+  where not exists (
+    select 1 from public.scheduled_shifts
+    where employee_id = '33333333-3333-3333-3333-333333333305' and work_date = v_today and status <> 'cancelled'
+  );
+end $$;
+
+-- Phase 4: Default Leave Types
+insert into public.leave_types (id, company_id, name, requires_approval, default_annual_quota)
+values
+  ('55555555-5555-5555-5555-555555555501', '11111111-1111-1111-1111-111111111111', 'Annual Leave', true, 12),
+  ('55555555-5555-5555-5555-555555555502', '11111111-1111-1111-1111-111111111111', 'Sick Leave', true, 12),
+  ('55555555-5555-5555-5555-555555555503', '11111111-1111-1111-1111-111111111111', 'Personal Permission', true, 5)
+on conflict (id) do nothing;

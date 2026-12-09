@@ -1,9 +1,30 @@
 # Deployment & Operations
 
 - **Infrastructure Target**: Rp0/month (Supabase Free Tier + free static hosting for Admin Web).
-- **Workflow (No Docker)**:
-  - `npx supabase login`
-  - `npx supabase link --project-ref <ref>`
-  - `npx supabase db push`
-  - `npx supabase functions deploy <name> --use-api`
-- **Backup & Restore**: Logical export & encrypted local backup procedures will be implemented and tested in Phase 7.
+
+## Android Emulator Testing (Dev)
+1. Start your Android Emulator and set mock GPS coordinates in **Extended Controls (`...`) → Location** to `-6.200000, 106.816666` (matching `Demo Company`).
+2. Run the app:
+   ```bash
+   cd apps/mobile
+   flutter run --dart-define-from-file=.env
+   ```
+3. Build a debug APK for emulator/device testing:
+   ```bash
+   cd apps/mobile
+   flutter build apk --debug --dart-define-from-file=.env
+   ```
+
+## Admin Web Deployment
+- Build static bundle: `cd apps/admin && npm run build` (`dist/`).
+- Deploy `apps/admin/dist/` to any free static host (Cloudflare Pages, Vercel, Netlify) with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+
+## Production Supabase Setup
+1. Create a separate Production project on Supabase Free Tier.
+2. Push migrations (`0001` through `0009`) via `npx supabase db push` and deploy `admin-create-employee` via `npx supabase functions deploy admin-create-employee --use-api`.
+3. Enable **Leaked Password Protection** in Supabase Auth settings.
+4. Update `companies` with real company name, office coordinates, radius, and shift templates.
+
+## Encrypted Backup & Restore
+- Backup: `DATABASE_URL="..." BACKUP_PASSPHRASE="..." ./scripts/backup-db.sh`
+- Restore: `DATABASE_URL="..." BACKUP_PASSPHRASE="..." ./scripts/restore-db.sh ./backups/go-work-<timestamp>.sql.enc`

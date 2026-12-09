@@ -6,8 +6,15 @@ allprojects {
 }
 
 rootProject.buildDir = "../build"
-subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
+subprojects { sub ->
+    sub.buildDir = "${rootProject.buildDir}/${sub.name}"
+    if (sub.name != "app") {
+        sub.ext.flutter = [
+            compileSdkVersion: 35,
+            minSdkVersion: 21,
+            targetSdkVersion: 35,
+        ]
+    }
 }
 subprojects {
     project.evaluationDependsOn(":app")
