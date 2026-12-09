@@ -28,3 +28,8 @@
 ## Encrypted Backup & Restore
 - Backup: `DATABASE_URL="..." BACKUP_PASSPHRASE="..." ./scripts/backup-db.sh`
 - Restore: `DATABASE_URL="..." BACKUP_PASSPHRASE="..." ./scripts/restore-db.sh ./backups/go-work-<timestamp>.sql.enc`
+
+## iOS Sideload & Android Release via GitHub Actions
+1. Add `SUPABASE_URL` and `SUPABASE_ANON_KEY` under **GitHub Repo → Settings → Secrets and variables → Actions**.
+2. Open **Actions → Build Mobile (iOS Sideload IPA & Android APK) → Run workflow**.
+3. Download `go-work-ios-sideload-ipa` from Artifacts and sideload onto your iPhone using **Sideloadly** or **AltStore** (signed with your free Apple ID).
