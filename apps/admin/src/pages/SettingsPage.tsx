@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { companyService } from '../services/companyService';
 import { useAuth } from '../hooks/useAuth';
+import { OfficeLocationPicker } from '../components/OfficeLocationPicker';
 
 export function SettingsPage() {
   const { profile } = useAuth();
@@ -126,6 +127,18 @@ export function SettingsPage() {
         <div>
           <label className="block text-xs text-slate-500 mb-1">Geofence Radius (meters)</label>
           <input type="number" min={10} max={5000} required disabled={!isAdmin} value={radius} onChange={(e) => setRadius(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+        <div className="md:col-span-2">
+          <OfficeLocationPicker
+            latitude={Number.isFinite(Number(lat)) && lat !== '' ? Number(lat) : -6.2}
+            longitude={Number.isFinite(Number(lng)) && lng !== '' ? Number(lng) : 106.816666}
+            radiusMeters={Number.isFinite(Number(radius)) && Number(radius) >= 10 ? Number(radius) : 100}
+            disabled={!isAdmin}
+            onChange={(nextLat, nextLng) => {
+              setLat(String(nextLat));
+              setLng(String(nextLng));
+            }}
+          />
         </div>
         <div>
           <label className="block text-xs text-slate-500 mb-1">Max GPS Accuracy (meters)</label>
