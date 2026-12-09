@@ -13,22 +13,17 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profileAsync = ref.watch(myProfileProvider);
 
+    final topOffset = MediaQuery.of(context).padding.top + 82;
+
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            const FloatingTopBar(
-              title: 'Profile & Settings',
-              showBackButton: true,
-              showProfileAction: false,
-            ),
-            Expanded(
-              child: profileAsync.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (err, _) => Center(child: Text('Error: $err')),
-                data: (profile) => ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  children: [
+      body: Stack(
+        children: [
+          profileAsync.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (err, _) => Center(child: Text('Error: $err')),
+            data: (profile) => ListView(
+              padding: EdgeInsets.fromLTRB(16, topOffset, 16, 28),
+              children: [
                     if (profile != null) ...[
                       Container(
                         padding: const EdgeInsets.all(20),
@@ -177,9 +172,20 @@ class ProfileScreen extends ConsumerWidget {
                   ],
                 ),
               ),
+          const Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(
+              bottom: false,
+              child: FloatingTopBar(
+                title: 'Profile & Settings',
+                showBackButton: true,
+                showProfileAction: false,
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
