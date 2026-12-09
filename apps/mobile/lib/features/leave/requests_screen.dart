@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/constants/error_helper.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/floating_top_bar.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../models/hr_models.dart';
 import '../../repositories/hr_repository.dart';
@@ -136,30 +137,36 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('HR Requests'),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: IconButton(
-                onPressed: () => context.push('/profile'),
-                icon: const CircleAvatar(
-                  radius: 16,
-                  backgroundColor: Color(0xFFEEF2FF),
-                  child: Icon(Icons.person_rounded,
-                      size: 18, color: Color(0xFF4F46E5)),
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              const FloatingTopBar(title: 'HR Requests'),
+              Container(
+                margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: AppTheme.border),
+                ),
+                child: TabBar(
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  dividerColor: Colors.transparent,
+                  indicator: BoxDecoration(
+                    color: AppTheme.primary,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  labelColor: Colors.white,
+                  unselectedLabelColor: const Color(0xFF64748B),
+                  tabs: const [Tab(text: 'Leave'), Tab(text: 'Overtime')],
                 ),
               ),
-            ),
-          ],
-          bottom: const TabBar(
-            tabs: [Tab(text: 'Leave'), Tab(text: 'Overtime')],
-          ),
-        ),
-        body: TabBarView(
-          children: [
-            ListView(
-              padding: const EdgeInsets.all(16),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
               children: [
                 Card(
                   child: Padding(
@@ -396,6 +403,10 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
               ],
             ),
           ],
+        ),
+              ),
+            ],
+          ),
         ),
       ),
     );

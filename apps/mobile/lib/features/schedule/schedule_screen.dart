@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/floating_top_bar.dart';
 import '../../core/widgets/status_badge.dart';
 import '../dashboard/dashboard_screen.dart';
 
@@ -15,24 +15,13 @@ class ScheduleScreen extends ConsumerWidget {
     final scheduleAsync = ref.watch(scheduleProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Work Schedule'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: IconButton(
-              onPressed: () => context.push('/profile'),
-              icon: const CircleAvatar(
-                radius: 16,
-                backgroundColor: Color(0xFFEEF2FF),
-                child: Icon(Icons.person_rounded,
-                    size: 18, color: AppTheme.primary),
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const FloatingTopBar(title: 'Work Schedule'),
+            Expanded(
+              child: RefreshIndicator(
         onRefresh: () async => ref.invalidate(scheduleProvider),
         child: scheduleAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -50,7 +39,7 @@ class ScheduleScreen extends ConsumerWidget {
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
               itemCount: shifts.length,
               separatorBuilder: (_, __) => const SizedBox(height: 10),
               itemBuilder: (context, i) {
@@ -125,6 +114,10 @@ class ScheduleScreen extends ConsumerWidget {
             );
           },
         ),
+      ),
+          ),
+        ],
+      ),
       ),
     );
   }

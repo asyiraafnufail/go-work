@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/widgets/floating_top_bar.dart';
 import '../../core/widgets/status_badge.dart';
 import '../dashboard/dashboard_screen.dart';
 
@@ -14,24 +15,13 @@ class AttendanceHistoryScreen extends ConsumerWidget {
     final historyAsync = ref.watch(attendanceHistoryProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Attendance History'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: IconButton(
-              onPressed: () => context.push('/profile'),
-              icon: const CircleAvatar(
-                radius: 16,
-                backgroundColor: Color(0xFFEEF2FF),
-                child: Icon(Icons.person_rounded,
-                    size: 18, color: Color(0xFF4F46E5)),
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: RefreshIndicator(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const FloatingTopBar(title: 'Attendance History'),
+            Expanded(
+              child: RefreshIndicator(
         onRefresh: () async => ref.invalidate(attendanceHistoryProvider),
         child: historyAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -49,7 +39,7 @@ class AttendanceHistoryScreen extends ConsumerWidget {
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
               itemCount: records.length,
               separatorBuilder: (_, __) => const SizedBox(height: 10),
               itemBuilder: (context, i) {
@@ -104,6 +94,10 @@ class AttendanceHistoryScreen extends ConsumerWidget {
             );
           },
         ),
+      ),
+          ),
+        ],
+      ),
       ),
     );
   }

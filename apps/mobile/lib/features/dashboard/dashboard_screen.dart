@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/constants/error_helper.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/floating_top_bar.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../models/attendance_models.dart';
 import '../../models/shift_models.dart';
@@ -107,54 +108,45 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final historyAsync = ref.watch(attendanceHistoryProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Go-Work'),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: IconButton(
-              onPressed: () => context.push('/profile'),
-              icon: const CircleAvatar(
-                radius: 16,
-                backgroundColor: Color(0xFFEEF2FF),
-                child: Icon(Icons.person_rounded,
-                    size: 18, color: AppTheme.primary),
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: profileAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(child: Text('Error: $err')),
-        data: (profile) {
-          if (profile == null) {
-            return const Center(child: Text('No profile loaded.'));
-          }
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const FloatingTopBar(title: 'Go-Work', showBrandIcon: true),
+            Expanded(
+              child: profileAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (err, _) => Center(child: Text('Error: $err')),
+                data: (profile) {
+                  if (profile == null) {
+                    return const Center(child: Text('No profile loaded.'));
+                  }
 
-          final shifts = scheduleAsync.valueOrNull ?? [];
-          final todayShift = shifts.isNotEmpty ? shifts.first : null;
-          final records = historyAsync.valueOrNull ?? [];
-          final todaySession = todayShift == null
-              ? null
-              : records
-                  .where((r) => r.scheduledShiftId == todayShift.id)
-                  .firstOrNull;
+                  final shifts = scheduleAsync.valueOrNull ?? [];
+                  final todayShift = shifts.isNotEmpty ? shifts.first : null;
+                  final records = historyAsync.valueOrNull ?? [];
+                  final todaySession = todayShift == null
+                      ? null
+                      : records
+                          .where((r) => r.scheduledShiftId == todayShift.id)
+                          .firstOrNull;
 
-          final hasCheckedIn = todaySession?.checkInAt != null;
-          final hasCheckedOut = todaySession?.checkOutAt != null;
-          final checkInStr = todaySession?.checkInAt != null
-              ? DateFormat('HH:mm').format(todaySession!.checkInAt!.toLocal())
-              : '--:--';
-          final checkOutStr = todaySession?.checkOutAt != null
-              ? DateFormat('HH:mm').format(todaySession!.checkOutAt!.toLocal())
-              : '--:--';
+                  final hasCheckedIn = todaySession?.checkInAt != null;
+                  final hasCheckedOut = todaySession?.checkOutAt != null;
+                  final checkInStr = todaySession?.checkInAt != null
+                      ? DateFormat('HH:mm')
+                          .format(todaySession!.checkInAt!.toLocal())
+                      : '--:--';
+                  final checkOutStr = todaySession?.checkOutAt != null
+                      ? DateFormat('HH:mm')
+                          .format(todaySession!.checkOutAt!.toLocal())
+                      : '--:--';
 
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
+                  return RefreshIndicator(
+                    onRefresh: _refresh,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 112),
+                      children: [
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -347,6 +339,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
           );
         },
+      ),
+          ),
+        ],
+      ),
       ),
     );
   }
