@@ -32,6 +32,18 @@ class AuthRepository {
     await client.auth.signOut();
   }
 
+  Future<void> resetPasswordForEmail(String email) async {
+    final client = _client;
+    if (client == null) throw Exception('Supabase is not configured.');
+    await client.auth.resetPasswordForEmail(email);
+  }
+
+  Future<void> updatePassword(String newPassword) async {
+    final client = _client;
+    if (client == null) throw Exception('Supabase is not configured.');
+    await client.auth.updateUser(UserAttributes(password: newPassword));
+  }
+
   Future<EmployeeProfile?> getMyProfile() async {
     final client = _client;
     if (client == null || client.auth.currentSession == null) return null;

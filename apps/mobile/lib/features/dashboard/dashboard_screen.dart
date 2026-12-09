@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
@@ -78,14 +79,29 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     } catch (e) {
       if (mounted) {
         final msg = friendlyErrorMessage(e);
-        final needsDevice = msg.toLowerCase().contains('not registered') ||
-            msg.toLowerCase().contains('revoked');
+        final lower = msg.toLowerCase();
+        final needsDevice =
+            lower.contains('not registered') || lower.contains('revoked');
+        final needsAppSettings = lower.contains('permanently denied');
+        final needsLocationSettings = lower.contains('services are disabled');
         AppToast.show(
           context,
           message: msg,
           isError: true,
-          actionLabel: needsDevice ? 'Register' : null,
-          onAction: needsDevice ? () => context.push('/device') : null,
+          actionLabel: needsDevice
+              ? 'Register'
+              : needsAppSettings
+                  ? 'Settings'
+                  : needsLocationSettings
+                      ? 'Enable GPS'
+                      : null,
+          onAction: needsDevice
+              ? () => context.push('/device')
+              : needsAppSettings
+                  ? () => Geolocator.openAppSettings()
+                  : needsLocationSettings
+                      ? () => Geolocator.openLocationSettings()
+                      : null,
         );
       }
     } finally {
@@ -113,7 +129,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               }
 
               final shifts = scheduleAsync.valueOrNull ?? [];
-              final todayShift = shifts.isNotEmpty ? shifts.first : null;
+              final todayShift = findTodayShift(shifts);
               final records = historyAsync.valueOrNull ?? [];
               final todaySession = todayShift == null
                   ? null

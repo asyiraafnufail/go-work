@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarPlus } from 'lucide-react';
 import { shiftService } from '../services/shiftService';
 import { employeeService } from '../services/employeeService';
+import { departmentService } from '../services/departmentService';
 import { useAuth } from '../hooks/useAuth';
 
 export function ShiftsPage() {
@@ -14,6 +15,13 @@ export function ShiftsPage() {
   const [templateId, setTemplateId] = useState('');
   const [workDate, setWorkDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [showTplForm, setShowTplForm] = useState(false);
+  const [showBulkForm, setShowBulkForm] = useState(false);
+  const [bulkDeptId, setBulkDeptId] = useState('');
+  const [bulkTplId, setBulkTplId] = useState('');
+  const [bulkStartDate, setBulkStartDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [bulkDays, setBulkDays] = useState('5');
+  const [skipWeekends, setSkipWeekends] = useState(true);
+  const [bulkResult, setBulkResult] = useState<string | null>(null);
   const [tplName, setTplName] = useState('');
   const [tplStart, setTplStart] = useState('08:00');
   const [tplEnd, setTplEnd] = useState('16:00');
@@ -34,6 +42,11 @@ export function ShiftsPage() {
   const { data: employees = [] } = useQuery({
     queryKey: ['employees'],
     queryFn: employeeService.listEmployees,
+  });
+
+  const { data: departments = [] } = useQuery({
+    queryKey: ['departments'],
+    queryFn: departmentService.listDepartments,
   });
 
   const assignMutation = useMutation({
@@ -69,6 +82,31 @@ export function ShiftsPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['shift_templates'] }),
   });
 
+  const bulkAssignMutation = useMutation({
+    mutationFn: () => {
+      const targetEmployees = employees
+        .filter((e) => e.is_active && (!bulkDeptId || e.department_id === bulkDeptId))
+        .map((e) => e.id);
+      const dates: string[] = [];
+      const start = new Date(`${bulkStartDate}T00:00:00`);
+      const total = Number(bulkDays);
+      for (let i = 0; i < total; i += 1) {
+        const d = new Date(start);
+        d.setDate(start.getDate() + i);
+        const day = d.getDay();
+        if (skipWeekends && (day === 0 || day === 6)) continue;
+        dates.push(d.toISOString().slice(0, 10));
+      }
+      return shiftService.bulkAssignShifts(targetEmployees, bulkTplId, dates);
+    },
+    onSuccess: ({ succeeded, failed }) => {
+      setError(null);
+      setBulkResult(`Assigned ${succeeded} shifts (${failed} skipped/failed).`);
+      queryClient.invalidateQueries({ queryKey: ['scheduled_shifts'] });
+    },
+    onError: (err) => setError(err instanceof Error ? err.message : 'Bulk assign failed.'),
+  });
+
   const handleAssign = (e: FormEvent) => {
     e.preventDefault();
     if (!employeeId || !templateId) return;
@@ -83,15 +121,108 @@ export function ShiftsPage() {
           <p className="text-sm text-slate-600 mt-1">Shift templates and employee schedules.</p>
         </div>
         {isAdmin && (
-          <button
-            type="button"
-            onClick={() => setShowTplForm((v) => !v)}
-            className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700"
-          >
-            {showTplForm ? 'Close Template Form' : '+ New Shift Template'}
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setShowBulkForm((v) => !v)}
+              className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700"
+            >
+              {showBulkForm ? 'Close Bulk Assign' : '+ Bulk Weekly Assign'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowTplForm((v) => !v)}
+              className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700"
+            >
+              {showTplForm ? 'Close Template Form' : '+ New Shift Template'}
+            </button>
+          </div>
         )}
       </div>
+
+      {showBulkForm && isAdmin && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!bulkTplId) return;
+            setBulkResult(null);
+            bulkAssignMutation.mutate();
+          }}
+          className="bg-white border border-slate-200 rounded-xl p-4 space-y-3"
+        >
+          <div className="flex flex-wrap gap-3 items-end">
+            <div className="min-w-44">
+              <label className="block text-xs text-slate-500 mb-1">Department</label>
+              <select
+                value={bulkDeptId}
+                onChange={(e) => setBulkDeptId(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+              >
+                <option value="">All Active Employees</option>
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>{d.name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="min-w-40">
+              <label className="block text-xs text-slate-500 mb-1">Shift</label>
+              <select
+                required
+                value={bulkTplId}
+                onChange={(e) => setBulkTplId(e.target.value)}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+              >
+                <option value="">Select shift...</option>
+                {templates.filter((t) => t.is_active).map((t) => (
+                  <option key={t.id} value={t.id}>{t.name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs text-slate-500 mb-1">Start Date</label>
+              <input
+                type="date"
+                required
+                value={bulkStartDate}
+                onChange={(e) => setBulkStartDate(e.target.value)}
+                className="px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-slate-500 mb-1">Duration</label>
+              <select
+                value={bulkDays}
+                onChange={(e) => setBulkDays(e.target.value)}
+                className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+              >
+                <option value="5">5 days</option>
+                <option value="7">7 days</option>
+                <option value="14">14 days</option>
+              </select>
+            </div>
+            <label className="flex items-center gap-2 text-sm text-slate-700 pb-2">
+              <input
+                type="checkbox"
+                checked={skipWeekends}
+                onChange={(e) => setSkipWeekends(e.target.checked)}
+              />
+              Skip Sat &amp; Sun
+            </label>
+            <button
+              type="submit"
+              disabled={bulkAssignMutation.isPending}
+              className="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium disabled:opacity-50"
+            >
+              {bulkAssignMutation.isPending ? 'Assigning...' : 'Generate Shifts'}
+            </button>
+          </div>
+          {bulkResult && (
+            <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+              {bulkResult}
+            </p>
+          )}
+        </form>
+      )}
 
       {showTplForm && isAdmin && (
         <form

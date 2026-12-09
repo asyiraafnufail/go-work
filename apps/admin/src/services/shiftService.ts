@@ -46,6 +46,34 @@ export const shiftService = {
     if (!res.success) throw new Error(res.error?.message ?? 'Failed to assign shift.');
   },
 
+  async bulkAssignShifts(
+    employeeIds: string[],
+    shiftTemplateId: string,
+    dates: string[]
+  ): Promise<{ succeeded: number; failed: number }> {
+    const pairs: Array<{ employeeId: string; workDate: string }> = [];
+    for (const employeeId of employeeIds) {
+      for (const workDate of dates) {
+        pairs.push({ employeeId, workDate });
+      }
+    }
+    let succeeded = 0;
+    let failed = 0;
+    for (let i = 0; i < pairs.length; i += 10) {
+      const batch = pairs.slice(i, i + 10);
+      const results = await Promise.allSettled(
+        batch.map((p) =>
+          this.assignShift(p.employeeId, shiftTemplateId, p.workDate)
+        )
+      );
+      for (const r of results) {
+        if (r.status === 'fulfilled') succeeded += 1;
+        else failed += 1;
+      }
+    }
+    return { succeeded, failed };
+  },
+
   async createTemplate(
     companyId: string,
     input: {

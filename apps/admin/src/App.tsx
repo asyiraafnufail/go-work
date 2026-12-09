@@ -9,8 +9,10 @@ import { AttendancePage } from './pages/AttendancePage';
 import { HrRequestsPage } from './pages/HrRequestsPage';
 import { SecurityPage } from './pages/SecurityPage';
 import { ReportsPage } from './pages/ReportsPage';
+import { AuditLogsPage } from './pages/AuditLogsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { LoginPage } from './pages/LoginPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 
 function ProtectedRoutes() {
   const { session, profile, loading, signOut } = useAuth();
@@ -58,6 +60,7 @@ function ProtectedRoutes() {
         <Route path="/requests" element={<HrRequestsPage />} />
         <Route path="/security" element={<SecurityPage />} />
         <Route path="/reports" element={<ReportsPage />} />
+        <Route path="/audit-logs" element={<AuditLogsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
@@ -71,6 +74,7 @@ export function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/*" element={<ProtectedRoutes />} />
         </Routes>
       </AuthProvider>

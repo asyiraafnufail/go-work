@@ -35,3 +35,13 @@ class ScheduledShift {
     );
   }
 }
+
+ScheduledShift? findTodayShift(List<ScheduledShift> shifts, [DateTime? now]) {
+  final d = now ?? DateTime.now();
+  final todayStr =
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  for (final s in shifts) {
+    if (s.workDate == todayStr) return s;
+  }
+  return null;
+}

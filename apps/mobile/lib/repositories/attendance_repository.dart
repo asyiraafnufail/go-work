@@ -38,8 +38,11 @@ class AttendanceRepository {
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
     }
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) {
+    if (permission == LocationPermission.deniedForever) {
+      throw Exception(
+          'Location permission permanently denied. Open Settings to allow GPS.');
+    }
+    if (permission == LocationPermission.denied) {
       throw Exception('Location permission is required for attendance.');
     }
 

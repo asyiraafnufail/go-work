@@ -2,12 +2,113 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/constants/error_helper.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/floating_top_bar.dart';
 import '../auth/auth_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
+
+  Future<void> _openChangePasswordSheet(
+      BuildContext context, WidgetRef ref) async {
+    final newCtrl = TextEditingController();
+    final confirmCtrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    bool saving = false;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (sheetCtx, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            24,
+            16,
+            24,
+            MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
+          ),
+          child: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Change Password',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.slateDark,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: newCtrl,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'New Password',
+                    prefixIcon: Icon(Icons.lock_outline),
+                  ),
+                  validator: (v) => (v == null || v.length < 8)
+                      ? 'Minimum 8 characters'
+                      : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: confirmCtrl,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Confirm Password',
+                    prefixIcon: Icon(Icons.lock_outline),
+                  ),
+                  validator: (v) =>
+                      v != newCtrl.text ? 'Passwords do not match' : null,
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: saving
+                      ? null
+                      : () async {
+                          if (!formKey.currentState!.validate()) return;
+                          setSheetState(() => saving = true);
+                          try {
+                            await ref
+                                .read(authRepositoryProvider)
+                                .updatePassword(newCtrl.text);
+                            if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                            if (context.mounted) {
+                              AppToast.show(
+                                context,
+                                message: 'Password updated successfully.',
+                              );
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              AppToast.show(
+                                context,
+                                message: friendlyErrorMessage(e),
+                                isError: true,
+                              );
+                            }
+                          } finally {
+                            if (sheetCtx.mounted) {
+                              setSheetState(() => saving = false);
+                            }
+                          }
+                        },
+                  child: Text(saving ? 'Updating...' : 'Update Password'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    newCtrl.dispose();
+    confirmCtrl.dispose();
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -134,6 +235,17 @@ class ProfileScreen extends ConsumerWidget {
                               trailing: const Icon(Icons.chevron_right_rounded,
                                   color: Color(0xFF94A3B8)),
                               onTap: () => context.push('/device'),
+                            ),
+                            const Divider(height: 1, indent: 68),
+                            _SettingsRow(
+                              icon: Icons.lock_reset_rounded,
+                              iconColor: AppTheme.primary,
+                              iconBg: const Color(0xFFEEF2FF),
+                              title: 'Change Password',
+                              subtitle: 'Update your account password',
+                              trailing: const Icon(Icons.chevron_right_rounded,
+                                  color: Color(0xFF94A3B8)),
+                              onTap: () => _openChangePasswordSheet(context, ref),
                             ),
                             const Divider(height: 1, indent: 68),
                             const _SettingsRow(

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/error_helper.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_toast.dart';
+import '../../models/shift_models.dart';
 import '../../repositories/attendance_repository.dart';
 import '../dashboard/dashboard_screen.dart';
 
@@ -15,7 +17,7 @@ class MainShell extends ConsumerWidget {
 
   void _openQuickAttendance(BuildContext context, WidgetRef ref) {
     final shifts = ref.read(scheduleProvider).valueOrNull ?? [];
-    final todayShift = shifts.isNotEmpty ? shifts.first : null;
+    final todayShift = findTodayShift(shifts);
     final records = ref.read(attendanceHistoryProvider).valueOrNull ?? [];
     final todaySession = todayShift == null
         ? null
@@ -145,14 +147,29 @@ class MainShell extends ConsumerWidget {
     } catch (e) {
       if (context.mounted) {
         final msg = friendlyErrorMessage(e);
-        final needsDevice = msg.toLowerCase().contains('not registered') ||
-            msg.toLowerCase().contains('revoked');
+        final lower = msg.toLowerCase();
+        final needsDevice =
+            lower.contains('not registered') || lower.contains('revoked');
+        final needsAppSettings = lower.contains('permanently denied');
+        final needsLocationSettings = lower.contains('services are disabled');
         AppToast.show(
           context,
           message: msg,
           isError: true,
-          actionLabel: needsDevice ? 'Register' : null,
-          onAction: needsDevice ? () => context.push('/device') : null,
+          actionLabel: needsDevice
+              ? 'Register'
+              : needsAppSettings
+                  ? 'Settings'
+                  : needsLocationSettings
+                      ? 'Enable GPS'
+                      : null,
+          onAction: needsDevice
+              ? () => context.push('/device')
+              : needsAppSettings
+                  ? () => Geolocator.openAppSettings()
+                  : needsLocationSettings
+                      ? () => Geolocator.openLocationSettings()
+                      : null,
         );
       }
     }

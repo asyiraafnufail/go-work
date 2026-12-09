@@ -49,6 +49,98 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  Future<void> _openForgotPasswordSheet() async {
+    final emailCtrl =
+        TextEditingController(text: _emailController.text.trim());
+    final formKey = GlobalKey<FormState>();
+    bool sending = false;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (sheetCtx, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            24,
+            16,
+            24,
+            MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
+          ),
+          child: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Reset Password',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.slateDark,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Enter your account email to receive a password reset link.',
+                  style: TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    prefixIcon: Icon(Icons.email_outlined),
+                  ),
+                  validator: (v) => (v == null || !v.contains('@'))
+                      ? 'Valid email required'
+                      : null,
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: sending
+                      ? null
+                      : () async {
+                          if (!formKey.currentState!.validate()) return;
+                          setSheetState(() => sending = true);
+                          try {
+                            await ref
+                                .read(authRepositoryProvider)
+                                .resetPasswordForEmail(emailCtrl.text.trim());
+                            if (sheetCtx.mounted) Navigator.pop(sheetCtx);
+                            if (mounted) {
+                              AppToast.show(
+                                context,
+                                message:
+                                    'Password reset email sent. Check your inbox.',
+                              );
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              AppToast.show(
+                                context,
+                                message: friendlyErrorMessage(e),
+                                isError: true,
+                              );
+                            }
+                          } finally {
+                            if (sheetCtx.mounted) {
+                              setSheetState(() => sending = false);
+                            }
+                          }
+                        },
+                  child: Text(sending ? 'Sending...' : 'Send Reset Link'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    emailCtrl.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -151,6 +243,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           FilledButton(
                             onPressed: _loading ? null : _submit,
                             child: Text(_loading ? 'Signing in...' : 'Sign In'),
+                          ),
+                          const SizedBox(height: 8),
+                          TextButton(
+                            onPressed: _loading ? null : _openForgotPasswordSheet,
+                            child: const Text('Forgot password?'),
                           ),
                         ],
                       ),
