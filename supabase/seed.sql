@@ -1,0 +1,3 @@
+-- Phase 0 placeholder.
+-- Dev seed data (Demo Company, dummy Jakarta coordinates, 3 default shifts,
+-- and sample roles) will be added in Phase 1.

@@ -1,0 +1,12 @@
+# Supabase Project Configuration (No-Docker Cloud Dev Workflow)
+# Link to Cloud Dev: npx supabase link --project-ref <your-dev-project-ref>
+# Push migrations:   npx supabase db push
+# Deploy functions:  npx supabase functions deploy <name> --use-api
+
+project_id = "go-work"
+
+[api]
+enabled = true
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
