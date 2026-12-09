@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/error_helper.dart';
+import '../../core/widgets/status_badge.dart';
 import '../../models/hr_models.dart';
 import '../../repositories/hr_repository.dart';
 import '../dashboard/dashboard_screen.dart';
@@ -254,7 +255,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                               child: ListTile(
                                 title: Text('${r.startDate} → ${r.endDate}'),
                                 subtitle: Text(r.reason),
-                                trailing: Text(r.status),
+                                trailing: StatusBadge(status: r.status),
                               ),
                             ))
                         .toList(),
@@ -371,7 +372,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                                 title: Text(
                                     '${o.startAt.toLocal().toString().substring(0, 16)} → ${o.endAt.toLocal().toString().substring(11, 16)}'),
                                 subtitle: Text(o.reason),
-                                trailing: Text(o.status),
+                                trailing: StatusBadge(status: o.status),
                               ),
                             ))
                         .toList(),
