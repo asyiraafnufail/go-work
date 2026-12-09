@@ -1,8 +1,8 @@
 # PROJECT EXECUTION BLUEPRINT
 ## Employee Attendance & HR Management System
 
-**Document Version:** 1.0  
-**Project Status:** Planning / Ready for Implementation  
+**Document Version:** 1.1  
+**Project Status:** Implemented (Phases 0–6 + UI Modernization + Security Hardening)  
 **Target Infrastructure Cost:** Rp0/month (Free Tier)  
 **Target Organization:** Single-office company  
 **Target Employees:** 1–10 employees  
@@ -108,9 +108,10 @@ Required screens:
 9. Leave Request.
 10. Overtime Request.
 11. Request History.
-12. Employee Profile.
+12. Employee Profile (with Change Password).
 13. Device Registration.
-14. Application Settings.
+14. Forgot Password (Login bottom sheet).
+15. Branded App Icon (`Go-Work`), Native Splash Screen, & Floating Pill UI (TopBar, BottomAppBar + Center FAB, Toast with GPS/Device action shortcuts).
 
 ### Dashboard Requirements
 
@@ -170,8 +171,7 @@ Required modules:
 - Create shift template.
 - Edit shift.
 - Activate/deactivate shift.
-- Assign shift to employees.
-- Generate weekly schedules.
+- Assign shift to employees (single & bulk weekly generator).
 
 ### Attendance Management
 - View daily attendance.
@@ -195,6 +195,11 @@ Required modules:
 - Integrity verification failures.
 - QR replay attempts.
 - Security event history.
+- Audit Logs viewer (`/audit-logs`).
+
+### Office Settings & Auth
+- Interactive Office Location Map Picker (OpenStreetMap + Leaflet + Nominatim search + live geofence radius).
+- Password reset landing page (`/reset-password`).
 
 ---
 
@@ -211,10 +216,11 @@ Use stable, maintained versions of dependencies. Pin versions and commit lockfil
 | Authentication | Supabase Auth |
 | Server Logic | PostgreSQL RPC + Edge Functions |
 | Authorization | PostgreSQL RLS |
-| QR Scanner | Flutter QR scanner package |
-| GPS | Flutter Geolocator |
-| Maps | OpenStreetMap-compatible map provider |
-| Version Control | Git / GitHub |
+| QR Scanner | `mobile_scanner` (Flutter) |
+| GPS | `geolocator` (Flutter) |
+| Maps | Leaflet + OpenStreetMap + Nominatim (Admin Web, Rp0) |
+| Branding & Splash | `flutter_launcher_icons` + `flutter_native_splash` |
+| Version Control | Git / GitHub + GitHub Actions (iOS sideload `.ipa` & Android `.apk`) |
 | Local Development | Supabase CLI + Supabase Cloud Dev project (no Docker required) |
 | Admin Hosting | Free static hosting |
 | Backend Hosting | Supabase Free |
