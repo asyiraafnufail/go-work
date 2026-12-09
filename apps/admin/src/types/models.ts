@@ -118,6 +118,48 @@ export interface Company {
   office_longitude: number;
   office_radius_meters: number;
   max_gps_accuracy_meters: number;
+  require_qr_attendance: boolean;
+  qr_expiry_seconds: number;
+}
+
+export interface DeviceRegistration {
+  id: string;
+  employee_id: string;
+  installation_id: string;
+  platform: 'android' | 'ios';
+  device_name: string;
+  registered_at: string;
+  last_seen_at: string;
+  revoked_at: string | null;
+  employee_name?: string;
+}
+
+export interface SecurityEvent {
+  id: string;
+  employee_id: string | null;
+  event_type: string;
+  severity: 'low' | 'medium' | 'high';
+  metadata: Record<string, unknown>;
+  created_at: string;
+  employee_name?: string;
+}
+
+export interface QrChallengeData {
+  challenge_id: string;
+  token: string;
+  issued_at: string;
+  expires_at: string;
+  expiry_seconds: number;
+}
+
+export interface ApprovalLog {
+  id: string;
+  request_type: 'leave' | 'overtime';
+  request_id: string;
+  action: 'approved' | 'rejected';
+  notes: string | null;
+  created_at: string;
+  approver_name?: string;
 }
 
 export interface Holiday {

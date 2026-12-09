@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/env.dart';
 import '../models/employee_profile.dart';
+import '../services/device_service.dart';
 
 class AuthRepository {
   SupabaseClient? get _client =>
@@ -18,6 +19,11 @@ class AuthRepository {
       throw Exception('Supabase is not configured.');
     }
     await client.auth.signInWithPassword(email: email, password: password);
+    try {
+      await DeviceService().registerCurrentDevice();
+    } catch (_) {
+      // Allow login to succeed; attendance/device screen will surface device status if blocked.
+    }
   }
 
   Future<void> signOut() async {

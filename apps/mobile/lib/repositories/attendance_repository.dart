@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import '../config/env.dart';
 import '../models/attendance_models.dart';
+import '../services/device_service.dart';
 
 class AttendanceRepository {
   SupabaseClient? get _client =>
@@ -76,6 +77,7 @@ class AttendanceRepository {
   Future<Map<String, dynamic>> submitAttendance({
     required String scheduledShiftId,
     required bool isCheckOut,
+    String? qrToken,
   }) async {
     final client = _client;
     if (client == null || client.auth.currentSession == null) {
@@ -84,6 +86,7 @@ class AttendanceRepository {
 
     final position = await _captureForegroundGps();
     final selfiePath = await _captureAndUploadSelfie(client);
+    final installationId = await DeviceService().getOrCreateInstallationId();
 
     final rpcName = isCheckOut ? 'check_out' : 'check_in';
     final res = await client.rpc(rpcName, params: {
@@ -95,6 +98,8 @@ class AttendanceRepository {
       'p_selfie_storage_path': selfiePath,
       'p_is_mock_location': position.isMocked,
       'p_idempotency_key': const Uuid().v4(),
+      'p_installation_id': installationId,
+      'p_qr_token': qrToken,
     }) as Map<String, dynamic>;
 
     if (res['success'] != true) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/constants/error_helper.dart';
 import '../../models/attendance_models.dart';
 import '../../models/shift_models.dart';
 import '../../repositories/attendance_repository.dart';
@@ -31,13 +32,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   Future<void> _handleAttendance(
     String scheduledShiftId,
-    bool isCheckOut,
-  ) async {
+    bool isCheckOut, {
+    bool scanQr = false,
+  }) async {
+    String? qrToken;
+    if (scanQr) {
+      qrToken = await context.push<String>('/qr-scan');
+      if (qrToken == null || qrToken.isEmpty) return;
+    }
+
     setState(() => _submitting = true);
     try {
       final result = await AttendanceRepository().submitAttendance(
         scheduledShiftId: scheduledShiftId,
         isCheckOut: isCheckOut,
+        qrToken: qrToken,
       );
       ref.invalidate(attendanceHistoryProvider);
       if (mounted) {
@@ -53,10 +62,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       }
     } catch (e) {
       if (mounted) {
+        final msg = friendlyErrorMessage(e);
+        final needsDevice = msg.toLowerCase().contains('not registered') ||
+            msg.toLowerCase().contains('revoked');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.toString().replaceFirst('Exception: ', '')),
+            content: Text(msg),
             backgroundColor: Colors.red.shade700,
+            action: needsDevice
+                ? SnackBarAction(
+                    label: 'Register Device',
+                    textColor: Colors.white,
+                    onPressed: () => context.push('/device'),
+                  )
+                : null,
           ),
         );
       }
@@ -150,7 +169,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           Text('Status: ${todaySession.status}'),
                         ],
                         const SizedBox(height: 16),
-                        if (!hasCheckedOut)
+                        if (!hasCheckedOut) ...[
                           FilledButton.icon(
                             onPressed: _submitting
                                 ? null
@@ -168,8 +187,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                       ? 'Check Out (GPS + Selfie)'
                                       : 'Check In (GPS + Selfie)',
                             ),
-                          )
-                        else
+                          ),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed: _submitting
+                                ? null
+                                : () => _handleAttendance(
+                                      todayShift.id,
+                                      hasCheckedIn,
+                                      scanQr: true,
+                                    ),
+                            icon: const Icon(Icons.qr_code_scanner),
+                            label: Text(
+                              hasCheckedIn
+                                  ? 'Scan QR & Check Out'
+                                  : 'Scan QR & Check In',
+                            ),
+                          ),
+                        ] else
                           const Text(
                             'Attendance completed for this shift.',
                             style: TextStyle(color: Colors.green),

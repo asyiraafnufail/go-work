@@ -16,6 +16,12 @@ export const authService = {
     if (error) throw error;
   },
 
+  async resetPassword(email: string) {
+    if (!supabase) throw new Error('Supabase is not configured.');
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    if (error) throw error;
+  },
+
   async getMyProfile(): Promise<EmployeeProfile> {
     if (!supabase) throw new Error('Supabase is not configured.');
     const { data, error } = await supabase.rpc('get_my_profile');

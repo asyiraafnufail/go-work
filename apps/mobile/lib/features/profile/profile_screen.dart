@@ -40,6 +40,12 @@ class ProfileScreen extends ConsumerWidget {
                 title: Text('Application Version'),
                 subtitle: Text('0.1.0-mvp'),
               ),
+              ListTile(
+                leading: const Icon(Icons.phonelink_lock),
+                title: const Text('Device Registration'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/device'),
+              ),
               const SizedBox(height: 20),
             ],
             OutlinedButton.icon(

@@ -3,10 +3,12 @@ import 'package:go_router/go_router.dart';
 
 import '../features/attendance/attendance_detail_screen.dart';
 import '../features/attendance/attendance_history_screen.dart';
+import '../features/attendance/qr_scanner_screen.dart';
 import '../features/auth/auth_provider.dart';
 import '../features/auth/login_screen.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/leave/requests_screen.dart';
+import '../features/profile/device_registration_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/schedule/schedule_screen.dart';
 
@@ -53,6 +55,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/requests',
         builder: (context, state) => const RequestsScreen(),
+      ),
+      GoRoute(
+        path: '/device',
+        builder: (context, state) => const DeviceRegistrationScreen(),
+      ),
+      GoRoute(
+        path: '/qr-scan',
+        builder: (context, state) => const QrScannerScreen(),
       ),
     ],
   );

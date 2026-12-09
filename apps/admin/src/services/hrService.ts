@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import type { ApiResponse } from '../types/api';
-import type { LeaveRequest, OvertimeRequest } from '../types/models';
+import type { ApprovalLog, LeaveRequest, OvertimeRequest } from '../types/models';
 
 export const hrService = {
   async listLeaveRequests(): Promise<LeaveRequest[]> {
@@ -57,5 +57,24 @@ export const hrService = {
     if (error) throw error;
     const res = data as ApiResponse<unknown>;
     if (!res.success) throw new Error(res.error?.message ?? `Failed to ${action} request.`);
+  },
+
+  async listApprovalLogs(): Promise<ApprovalLog[]> {
+    if (!supabase) throw new Error('Supabase not configured.');
+    const { data, error } = await supabase
+      .from('approval_logs')
+      .select('id, request_type, request_id, action, notes, created_at, profiles(full_name)')
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if (error) throw error;
+    return (data ?? []).map((row) => ({
+      id: row.id,
+      request_type: row.request_type as 'leave' | 'overtime',
+      request_id: row.request_id,
+      action: row.action as 'approved' | 'rejected',
+      notes: row.notes,
+      created_at: row.created_at,
+      approver_name: (row.profiles as unknown as { full_name: string } | null)?.full_name ?? '-',
+    }));
   },
 };

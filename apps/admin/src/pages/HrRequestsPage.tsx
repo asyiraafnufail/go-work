@@ -4,7 +4,7 @@ import { hrService } from '../services/hrService';
 
 export function HrRequestsPage() {
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<'leave' | 'overtime'>('leave');
+  const [tab, setTab] = useState<'leave' | 'overtime' | 'history'>('leave');
   const [error, setError] = useState<string | null>(null);
 
   const { data: leaves = [], isLoading: loadingLeaves } = useQuery({
@@ -17,6 +17,11 @@ export function HrRequestsPage() {
     queryFn: hrService.listOvertimeRequests,
   });
 
+  const { data: logs = [] } = useQuery({
+    queryKey: ['approval_logs'],
+    queryFn: hrService.listApprovalLogs,
+  });
+
   const processMutation = useMutation({
     mutationFn: ({ type, id, action }: { type: 'leave' | 'overtime'; id: string; action: 'approve' | 'reject' }) =>
       hrService.processRequest(type, id, action),
@@ -24,6 +29,7 @@ export function HrRequestsPage() {
       setError(null);
       queryClient.invalidateQueries({ queryKey: ['leave_requests'] });
       queryClient.invalidateQueries({ queryKey: ['overtime_requests'] });
+      queryClient.invalidateQueries({ queryKey: ['approval_logs'] });
     },
     onError: (err) => setError(err instanceof Error ? err.message : 'Action failed.'),
   });
@@ -49,6 +55,13 @@ export function HrRequestsPage() {
             className={`px-3 py-1.5 rounded-lg text-sm font-medium ${tab === 'overtime' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'}`}
           >
             Overtime ({overtimes.filter((o) => o.status === 'pending').length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('history')}
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium ${tab === 'history' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-700'}`}
+          >
+            Approval History
           </button>
         </div>
       </div>
@@ -109,7 +122,7 @@ export function HrRequestsPage() {
             </table>
           )}
         </div>
-      ) : (
+      ) : tab === 'overtime' ? (
         <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
           {loadingOt ? (
             <p className="p-5 text-sm text-slate-500">Loading overtime requests...</p>
@@ -160,6 +173,35 @@ export function HrRequestsPage() {
               </tbody>
             </table>
           )}
+        </div>
+      ) : (
+        <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th className="px-4 py-3 font-medium">Time</th>
+                <th className="px-4 py-3 font-medium">Type</th>
+                <th className="px-4 py-3 font-medium">Action</th>
+                <th className="px-4 py-3 font-medium">Approver</th>
+                <th className="px-4 py-3 font-medium">Notes</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              {logs.map((log) => (
+                <tr key={log.id}>
+                  <td className="px-4 py-3 font-mono text-xs">{new Date(log.created_at).toLocaleString()}</td>
+                  <td className="px-4 py-3 text-slate-600">{log.request_type}</td>
+                  <td className="px-4 py-3">
+                    <span className={`px-2 py-0.5 rounded-full text-xs ${log.action === 'approved' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
+                      {log.action}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-slate-900">{log.approver_name}</td>
+                  <td className="px-4 py-3 text-slate-600">{log.notes ?? '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

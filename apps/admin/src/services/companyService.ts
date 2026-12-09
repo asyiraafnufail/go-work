@@ -6,7 +6,7 @@ export const companyService = {
     if (!supabase) throw new Error('Supabase not configured.');
     const { data, error } = await supabase
       .from('companies')
-      .select('id, name, timezone, office_latitude, office_longitude, office_radius_meters, max_gps_accuracy_meters')
+      .select('id, name, timezone, office_latitude, office_longitude, office_radius_meters, max_gps_accuracy_meters, require_qr_attendance, qr_expiry_seconds')
       .limit(1)
       .maybeSingle();
     if (error) throw error;
@@ -22,7 +22,7 @@ export const companyService = {
       .from('companies')
       .update(updates)
       .eq('id', id)
-      .select('id, name, timezone, office_latitude, office_longitude, office_radius_meters, max_gps_accuracy_meters')
+      .select('id, name, timezone, office_latitude, office_longitude, office_radius_meters, max_gps_accuracy_meters, require_qr_attendance, qr_expiry_seconds')
       .single();
     if (error) throw error;
     return data as Company;

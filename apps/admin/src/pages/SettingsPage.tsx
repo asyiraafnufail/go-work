@@ -25,6 +25,8 @@ export function SettingsPage() {
   const [lng, setLng] = useState('');
   const [radius, setRadius] = useState('100');
   const [maxAccuracy, setMaxAccuracy] = useState('50');
+  const [requireQr, setRequireQr] = useState(false);
+  const [qrExpiry, setQrExpiry] = useState('45');
   const [holidayDate, setHolidayDate] = useState('');
   const [holidayName, setHolidayName] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -38,6 +40,8 @@ export function SettingsPage() {
       setLng(String(company.office_longitude));
       setRadius(String(company.office_radius_meters));
       setMaxAccuracy(String(company.max_gps_accuracy_meters));
+      setRequireQr(company.require_qr_attendance);
+      setQrExpiry(String(company.qr_expiry_seconds));
     }
   }, [company]);
 
@@ -50,6 +54,8 @@ export function SettingsPage() {
         office_longitude: Number(lng),
         office_radius_meters: Number(radius),
         max_gps_accuracy_meters: Number(maxAccuracy),
+        require_qr_attendance: requireQr,
+        qr_expiry_seconds: Number(qrExpiry),
       }),
     onSuccess: () => {
       setError(null);
@@ -124,6 +130,14 @@ export function SettingsPage() {
         <div>
           <label className="block text-xs text-slate-500 mb-1">Max GPS Accuracy (meters)</label>
           <input type="number" min={5} max={500} required disabled={!isAdmin} value={maxAccuracy} onChange={(e) => setMaxAccuracy(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+        </div>
+        <div className="flex items-center gap-2 pt-4">
+          <input id="requireQr" type="checkbox" disabled={!isAdmin} checked={requireQr} onChange={(e) => setRequireQr(e.target.checked)} />
+          <label htmlFor="requireQr" className="text-sm text-slate-700">Require Dynamic QR for Attendance</label>
+        </div>
+        <div>
+          <label className="block text-xs text-slate-500 mb-1">QR Expiry (seconds, 15–120)</label>
+          <input type="number" min={15} max={120} required disabled={!isAdmin} value={qrExpiry} onChange={(e) => setQrExpiry(e.target.value)} className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
         </div>
         {isAdmin && (
           <div className="md:col-span-2 flex justify-end">

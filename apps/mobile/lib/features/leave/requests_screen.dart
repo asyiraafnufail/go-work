@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/constants/error_helper.dart';
 import '../../models/hr_models.dart';
 import '../../repositories/hr_repository.dart';
+import '../dashboard/dashboard_screen.dart';
 
 final leaveTypesProvider = FutureProvider<List<LeaveTypeItem>>((ref) async {
   return HrRepository().getLeaveTypes();
@@ -35,6 +37,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
   DateTime _otDate = DateTime.now();
   TimeOfDay _otStart = const TimeOfDay(hour: 17, minute: 0);
   TimeOfDay _otEnd = const TimeOfDay(hour: 19, minute: 0);
+  String? _otShiftId;
   final _otReasonCtrl = TextEditingController();
   bool _submittingOt = false;
 
@@ -66,7 +69,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.toString().replaceFirst('Exception: ', '')),
+            content: Text(friendlyErrorMessage(e)),
             backgroundColor: Colors.red.shade700,
           ),
         );
@@ -95,6 +98,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     setState(() => _submittingOt = true);
     try {
       await HrRepository().submitOvertimeRequest(
+        scheduledShiftId: _otShiftId,
         startAt: startAt,
         endAt: endAt,
         reason: _otReasonCtrl.text.trim(),
@@ -110,7 +114,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.toString().replaceFirst('Exception: ', '')),
+            content: Text(friendlyErrorMessage(e)),
             backgroundColor: Colors.red.shade700,
           ),
         );
@@ -125,6 +129,7 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
     final typesAsync = ref.watch(leaveTypesProvider);
     final leavesAsync = ref.watch(myLeaveRequestsProvider);
     final otAsync = ref.watch(myOvertimeRequestsProvider);
+    final shifts = ref.watch(scheduleProvider).valueOrNull ?? [];
 
     return DefaultTabController(
       length: 2,
@@ -268,6 +273,27 @@ class _RequestsScreenState extends ConsumerState<RequestsScreen> {
                       children: [
                         Text('New Overtime Request',
                             style: Theme.of(context).textTheme.titleMedium),
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<String?>(
+                          value: _otShiftId,
+                          decoration: const InputDecoration(
+                            labelText: 'Linked Shift (Optional)',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: [
+                            const DropdownMenuItem<String?>(
+                              value: null,
+                              child: Text('No specific shift'),
+                            ),
+                            ...shifts.map(
+                              (s) => DropdownMenuItem<String?>(
+                                value: s.id,
+                                child: Text('${s.workDate} • ${s.shiftName}'),
+                              ),
+                            ),
+                          ],
+                          onChanged: (v) => setState(() => _otShiftId = v),
+                        ),
                         const SizedBox(height: 12),
                         OutlinedButton(
                           onPressed: () async {
