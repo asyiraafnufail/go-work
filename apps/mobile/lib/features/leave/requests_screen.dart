@@ -9,19 +9,23 @@ import '../../core/widgets/floating_top_bar.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../models/hr_models.dart';
 import '../../repositories/hr_repository.dart';
+import '../auth/auth_provider.dart';
 import '../dashboard/dashboard_screen.dart';
 
 final leaveTypesProvider = FutureProvider<List<LeaveTypeItem>>((ref) async {
+  ref.watch(authStateProvider);
   return HrRepository().getLeaveTypes();
 });
 
 final myLeaveRequestsProvider =
     FutureProvider<List<LeaveRequestItem>>((ref) async {
+  ref.watch(authStateProvider);
   return HrRepository().getMyLeaveRequests();
 });
 
 final myOvertimeRequestsProvider =
     FutureProvider<List<OvertimeRequestItem>>((ref) async {
+  ref.watch(authStateProvider);
   return HrRepository().getMyOvertimeRequests();
 });
 

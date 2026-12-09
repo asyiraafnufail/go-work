@@ -7,6 +7,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/floating_top_bar.dart';
 import '../auth/auth_provider.dart';
+import '../dashboard/dashboard_screen.dart';
+import '../leave/requests_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -276,6 +278,12 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                       onPressed: () async {
                         await ref.read(authRepositoryProvider).signOut();
+                        ref.invalidate(myProfileProvider);
+                        ref.invalidate(scheduleProvider);
+                        ref.invalidate(attendanceHistoryProvider);
+                        ref.invalidate(leaveTypesProvider);
+                        ref.invalidate(myLeaveRequestsProvider);
+                        ref.invalidate(myOvertimeRequestsProvider);
                         if (context.mounted) context.go('/login');
                       },
                       icon: const Icon(Icons.logout_rounded),

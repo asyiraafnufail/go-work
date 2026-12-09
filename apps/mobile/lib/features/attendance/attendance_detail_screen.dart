@@ -7,9 +7,11 @@ import '../../core/widgets/floating_top_bar.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../models/attendance_models.dart';
 import '../../repositories/attendance_repository.dart';
+import '../auth/auth_provider.dart';
 
 final attendanceDetailProvider =
     FutureProvider.family<AttendanceDetailData, String>((ref, id) async {
+  ref.watch(authStateProvider);
   return AttendanceRepository().getAttendanceDetail(id);
 });
 
