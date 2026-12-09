@@ -171,7 +171,7 @@ class MainShell extends ConsumerWidget {
           children: [
             Container(
               height: 66,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(999),
@@ -279,7 +279,7 @@ class _NavItem extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          margin: const EdgeInsets.symmetric(horizontal: 2),
           decoration: BoxDecoration(
             color: selected ? const Color(0xFFEEF2FF) : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
