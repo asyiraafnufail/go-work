@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/attendance/attendance_detail_screen.dart';
 import '../features/attendance/attendance_history_screen.dart';
 import '../features/auth/auth_provider.dart';
 import '../features/auth/login_screen.dart';
@@ -38,6 +39,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/attendance',
         builder: (context, state) => const AttendanceHistoryScreen(),
+      ),
+      GoRoute(
+        path: '/attendance/:id',
+        builder: (context, state) => AttendanceDetailScreen(
+          sessionId: state.pathParameters['id']!,
+        ),
       ),
       GoRoute(
         path: '/schedule',

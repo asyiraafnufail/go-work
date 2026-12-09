@@ -45,3 +45,48 @@ class AttendanceRecord {
     );
   }
 }
+
+class AttendanceEventItem {
+  const AttendanceEventItem({
+    required this.id,
+    required this.eventType,
+    required this.recordedAt,
+    this.distanceFromOffice,
+    this.gpsAccuracy,
+    this.notes,
+  });
+
+  final String id;
+  final String eventType;
+  final DateTime recordedAt;
+  final double? distanceFromOffice;
+  final double? gpsAccuracy;
+  final String? notes;
+
+  factory AttendanceEventItem.fromJson(Map<String, dynamic> json) {
+    return AttendanceEventItem(
+      id: json['id'] as String,
+      eventType: json['event_type'] as String,
+      recordedAt: DateTime.parse(json['recorded_at'] as String),
+      distanceFromOffice: (json['distance_from_office'] as num?)?.toDouble(),
+      gpsAccuracy: (json['gps_accuracy'] as num?)?.toDouble(),
+      notes: json['notes'] as String?,
+    );
+  }
+}
+
+class AttendanceDetailData {
+  const AttendanceDetailData({
+    required this.status,
+    required this.lateMinutes,
+    required this.earlyLeaveMinutes,
+    required this.overtimeMinutes,
+    required this.events,
+  });
+
+  final String status;
+  final int lateMinutes;
+  final int earlyLeaveMinutes;
+  final int overtimeMinutes;
+  final List<AttendanceEventItem> events;
+}

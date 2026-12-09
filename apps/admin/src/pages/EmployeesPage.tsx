@@ -4,7 +4,7 @@ import { UserPlus } from 'lucide-react';
 import { employeeService } from '../services/employeeService';
 import { departmentService } from '../services/departmentService';
 import { useAuth } from '../hooks/useAuth';
-import type { UserRole } from '../types/models';
+import type { EmployeeProfile, UserRole } from '../types/models';
 
 export function EmployeesPage() {
   const { profile } = useAuth();
@@ -19,6 +19,11 @@ export function EmployeesPage() {
   const [employeeCode, setEmployeeCode] = useState('');
   const [departmentId, setDepartmentId] = useState('');
   const [role, setRole] = useState<UserRole>('employee');
+  const [editing, setEditing] = useState<EmployeeProfile | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editDeptId, setEditDeptId] = useState('');
+  const [editQuota, setEditQuota] = useState('12');
+  const [editRole, setEditRole] = useState<UserRole>('employee');
 
   const { data: employees = [], isLoading } = useQuery({
     queryKey: ['employees'],
@@ -61,6 +66,34 @@ export function EmployeesPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['employees'] }),
     onError: (err) => setError(err instanceof Error ? err.message : 'Failed to update status.'),
   });
+
+  const updateEmployeeMutation = useMutation({
+    mutationFn: async () => {
+      if (!editing) return;
+      await employeeService.updateEmployee(editing.id, {
+        full_name: editName,
+        department_id: editDeptId || null,
+        annual_leave_quota: Number(editQuota),
+      });
+      if (editRole !== editing.role && editing.id !== profile?.id) {
+        await employeeService.updateEmployeeRole(editing.id, editRole, 'Updated from Admin Web');
+      }
+    },
+    onSuccess: () => {
+      setEditing(null);
+      setError(null);
+      queryClient.invalidateQueries({ queryKey: ['employees'] });
+    },
+    onError: (err) => setError(err instanceof Error ? err.message : 'Failed to update employee.'),
+  });
+
+  const startEdit = (emp: EmployeeProfile) => {
+    setEditing(emp);
+    setEditName(emp.full_name);
+    setEditDeptId(emp.department_id ?? '');
+    setEditQuota(String(emp.annual_leave_quota));
+    setEditRole(emp.role);
+  };
 
   const handleCreate = (e: FormEvent) => {
     e.preventDefault();
@@ -197,7 +230,14 @@ export function EmployeesPage() {
                     </span>
                   </td>
                   {isAdmin && (
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right space-x-3">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(emp)}
+                        className="text-xs font-medium text-slate-700 hover:text-slate-900 underline"
+                      >
+                        Edit
+                      </button>
                       {emp.id !== profile?.id && (
                         <button
                           type="button"
@@ -217,6 +257,47 @@ export function EmployeesPage() {
           </table>
         )}
       </div>
+
+      {editing && isAdmin && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            updateEmployeeMutation.mutate();
+          }}
+          className="bg-white border border-slate-200 rounded-xl p-5 grid grid-cols-1 md:grid-cols-2 gap-4"
+        >
+          <div className="md:col-span-2 flex items-center justify-between">
+            <h3 className="font-semibold text-slate-900">Edit {editing.full_name} ({editing.employee_code})</h3>
+            <button type="button" onClick={() => setEditing(null)} className="text-xs text-slate-500 underline">Cancel</button>
+          </div>
+          <input type="text" required value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Full Name" className="px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <input type="number" min={0} required value={editQuota} onChange={(e) => setEditQuota(e.target.value)} placeholder="Annual Leave Quota" className="px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <select value={editDeptId} onChange={(e) => setEditDeptId(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+            <option value="">No Department</option>
+            {departments.map((d) => (
+              <option key={d.id} value={d.id}>{d.name}</option>
+            ))}
+          </select>
+          <select
+            value={editRole}
+            disabled={editing.id === profile?.id}
+            onChange={(e) => setEditRole(e.target.value as UserRole)}
+            className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white disabled:opacity-50"
+          >
+            <option value="employee">Employee</option>
+            <option value="supervisor">Supervisor</option>
+            <option value="hr_admin">HR Admin</option>
+            {(profile?.role === 'super_admin' || editing.role === 'super_admin') && (
+              <option value="super_admin">Super Admin</option>
+            )}
+          </select>
+          <div className="md:col-span-2 flex justify-end">
+            <button type="submit" disabled={updateEmployeeMutation.isPending} className="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium">
+              {updateEmployeeMutation.isPending ? 'Saving...' : 'Save Changes'}
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

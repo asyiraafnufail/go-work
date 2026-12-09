@@ -45,4 +45,35 @@ export const shiftService = {
     const res = data as ApiResponse<unknown>;
     if (!res.success) throw new Error(res.error?.message ?? 'Failed to assign shift.');
   },
+
+  async createTemplate(
+    companyId: string,
+    input: {
+      name: string;
+      start_time: string;
+      end_time: string;
+      grace_minutes: number;
+      early_checkin_minutes: number;
+    }
+  ): Promise<void> {
+    if (!supabase) throw new Error('Supabase not configured.');
+    const { error } = await supabase.from('shift_templates').insert({
+      company_id: companyId,
+      name: input.name.trim(),
+      start_time: input.start_time,
+      end_time: input.end_time,
+      grace_minutes: input.grace_minutes,
+      early_checkin_minutes: input.early_checkin_minutes,
+    });
+    if (error) throw error;
+  },
+
+  async toggleTemplateActive(id: string, isActive: boolean): Promise<void> {
+    if (!supabase) throw new Error('Supabase not configured.');
+    const { error } = await supabase
+      .from('shift_templates')
+      .update({ is_active: isActive })
+      .eq('id', id);
+    if (error) throw error;
+  },
 };

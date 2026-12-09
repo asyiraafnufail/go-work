@@ -13,6 +13,12 @@ export function ShiftsPage() {
   const [employeeId, setEmployeeId] = useState('');
   const [templateId, setTemplateId] = useState('');
   const [workDate, setWorkDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [showTplForm, setShowTplForm] = useState(false);
+  const [tplName, setTplName] = useState('');
+  const [tplStart, setTplStart] = useState('08:00');
+  const [tplEnd, setTplEnd] = useState('16:00');
+  const [tplGrace, setTplGrace] = useState('15');
+  const [tplEarly, setTplEarly] = useState('60');
   const [error, setError] = useState<string | null>(null);
 
   const { data: templates = [] } = useQuery({
@@ -39,6 +45,30 @@ export function ShiftsPage() {
     onError: (err) => setError(err instanceof Error ? err.message : 'Failed to assign shift.'),
   });
 
+  const createTplMutation = useMutation({
+    mutationFn: () =>
+      shiftService.createTemplate(profile!.company_id, {
+        name: tplName,
+        start_time: tplStart,
+        end_time: tplEnd,
+        grace_minutes: Number(tplGrace),
+        early_checkin_minutes: Number(tplEarly),
+      }),
+    onSuccess: () => {
+      setShowTplForm(false);
+      setTplName('');
+      setError(null);
+      queryClient.invalidateQueries({ queryKey: ['shift_templates'] });
+    },
+    onError: (err) => setError(err instanceof Error ? err.message : 'Failed to create template.'),
+  });
+
+  const toggleTplMutation = useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      shiftService.toggleTemplateActive(id, isActive),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['shift_templates'] }),
+  });
+
   const handleAssign = (e: FormEvent) => {
     e.preventDefault();
     if (!employeeId || !templateId) return;
@@ -47,10 +77,40 @@ export function ShiftsPage() {
 
   return (
     <div className="max-w-5xl space-y-6">
-      <div>
-        <h2 className="text-2xl font-semibold text-slate-900">Shift Management</h2>
-        <p className="text-sm text-slate-600 mt-1">Shift templates and employee schedules.</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-semibold text-slate-900">Shift Management</h2>
+          <p className="text-sm text-slate-600 mt-1">Shift templates and employee schedules.</p>
+        </div>
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => setShowTplForm((v) => !v)}
+            className="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700"
+          >
+            {showTplForm ? 'Close Template Form' : '+ New Shift Template'}
+          </button>
+        )}
       </div>
+
+      {showTplForm && isAdmin && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            createTplMutation.mutate();
+          }}
+          className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap gap-3 items-end"
+        >
+          <input type="text" required placeholder="Template Name" value={tplName} onChange={(e) => setTplName(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <input type="time" required value={tplStart} onChange={(e) => setTplStart(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <input type="time" required value={tplEnd} onChange={(e) => setTplEnd(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <input type="number" min={0} placeholder="Grace (m)" value={tplGrace} onChange={(e) => setTplGrace(e.target.value)} className="w-24 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <input type="number" min={0} placeholder="Early (m)" value={tplEarly} onChange={(e) => setTplEarly(e.target.value)} className="w-24 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+          <button type="submit" disabled={createTplMutation.isPending} className="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium">
+            Save Template
+          </button>
+        </form>
+      )}
 
       {error && (
         <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{error}</div>
@@ -69,6 +129,15 @@ export function ShiftsPage() {
               {t.start_time.slice(0, 5)} – {t.end_time.slice(0, 5)}
             </p>
             <p className="text-xs text-slate-400 mt-1">Grace: {t.grace_minutes}m • Early: {t.early_checkin_minutes}m</p>
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => toggleTplMutation.mutate({ id: t.id, isActive: !t.is_active })}
+                className="mt-2 text-xs underline text-slate-600"
+              >
+                {t.is_active ? 'Active (Deactivate)' : 'Inactive (Activate)'}
+              </button>
+            )}
           </div>
         ))}
       </div>

@@ -109,3 +109,20 @@ export interface OvertimeRequest {
   created_at: string;
   employee_name?: string;
 }
+
+export interface Company {
+  id: string;
+  name: string;
+  timezone: string;
+  office_latitude: number;
+  office_longitude: number;
+  office_radius_meters: number;
+  max_gps_accuracy_meters: number;
+}
+
+export interface Holiday {
+  id: string;
+  company_id: string;
+  holiday_date: string;
+  name: string;
+}

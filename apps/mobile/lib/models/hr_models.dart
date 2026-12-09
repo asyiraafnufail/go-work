@@ -37,3 +37,32 @@ class LeaveRequestItem {
     );
   }
 }
+
+class OvertimeRequestItem {
+  const OvertimeRequestItem({
+    required this.id,
+    required this.startAt,
+    required this.endAt,
+    required this.reason,
+    required this.status,
+    this.scheduledShiftId,
+  });
+
+  final String id;
+  final String? scheduledShiftId;
+  final DateTime startAt;
+  final DateTime endAt;
+  final String reason;
+  final String status;
+
+  factory OvertimeRequestItem.fromJson(Map<String, dynamic> json) {
+    return OvertimeRequestItem(
+      id: json['id'] as String,
+      scheduledShiftId: json['scheduled_shift_id'] as String?,
+      startAt: DateTime.parse(json['start_at'] as String),
+      endAt: DateTime.parse(json['end_at'] as String),
+      reason: json['reason'] as String,
+      status: json['status'] as String,
+    );
+  }
+}

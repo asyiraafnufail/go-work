@@ -103,4 +103,30 @@ class AttendanceRepository {
     }
     return res['data'] as Map<String, dynamic>;
   }
+
+  Future<AttendanceDetailData> getAttendanceDetail(String sessionId) async {
+    final client = _client;
+    if (client == null || client.auth.currentSession == null) {
+      throw Exception('Not authenticated.');
+    }
+    final res = await client.rpc('get_attendance_detail', params: {
+      'p_session_id': sessionId,
+    }) as Map<String, dynamic>;
+    if (res['success'] != true || res['data'] == null) {
+      throw Exception((res['error'] as Map<String, dynamic>?)?['message'] ??
+          'Failed to load attendance detail.');
+    }
+    final data = res['data'] as Map<String, dynamic>;
+    final session = data['session'] as Map<String, dynamic>;
+    final events = (data['events'] as List<dynamic>? ?? [])
+        .map((e) => AttendanceEventItem.fromJson(e as Map<String, dynamic>))
+        .toList();
+    return AttendanceDetailData(
+      status: session['status'] as String,
+      lateMinutes: session['late_minutes'] as int? ?? 0,
+      earlyLeaveMinutes: session['early_leave_minutes'] as int? ?? 0,
+      overtimeMinutes: session['overtime_minutes'] as int? ?? 0,
+      events: events,
+    );
+  }
 }

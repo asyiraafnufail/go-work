@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, Users, Building2, CalendarClock, ClipboardCheck, FileCheck2, LogOut } from 'lucide-react';
+import { LayoutDashboard, Users, Building2, CalendarClock, ClipboardCheck, FileCheck2, Settings, LogOut } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
 export function AdminLayout() {
@@ -42,6 +42,10 @@ export function AdminLayout() {
             <NavLink to="/requests" className={linkClass}>
               <FileCheck2 className="w-4 h-4" />
               HR Requests
+            </NavLink>
+            <NavLink to="/settings" className={linkClass}>
+              <Settings className="w-4 h-4" />
+              Settings
             </NavLink>
           </nav>
         </div>

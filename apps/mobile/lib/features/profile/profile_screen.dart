@@ -28,6 +28,18 @@ class ProfileScreen extends ConsumerWidget {
                 title: const Text('Annual Leave Quota'),
                 subtitle: Text('${profile.annualLeaveQuota} days/year'),
               ),
+              ListTile(
+                title: const Text('Company Timezone'),
+                subtitle: Text(profile.companyTimezone ?? 'Asia/Jakarta'),
+              ),
+              const ListTile(
+                title: Text('Privacy & Location'),
+                subtitle: Text('Foreground GPS only during check-in/out. No background tracking.'),
+              ),
+              const ListTile(
+                title: Text('Application Version'),
+                subtitle: Text('0.1.0-mvp'),
+              ),
               const SizedBox(height: 20),
             ],
             OutlinedButton.icon(

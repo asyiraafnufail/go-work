@@ -180,6 +180,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Monthly Summary (Last 30 Days)',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Present: ${records.where((r) => r.status == 'present').length}  •  '
+                        'Late: ${records.where((r) => r.status == 'late').length}  •  '
+                        'Review: ${records.where((r) => r.needsReview).length}',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -196,7 +217,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ),
                   ActionChip(
                     avatar: const Icon(Icons.event_note, size: 18),
-                    label: const Text('Leave Requests'),
+                    label: const Text('Requests (Leave & OT)'),
                     onPressed: () => context.push('/requests'),
                   ),
                 ],

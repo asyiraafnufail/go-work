@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../dashboard/dashboard_screen.dart';
 
@@ -31,6 +32,8 @@ class AttendanceHistoryScreen extends ConsumerWidget {
                   subtitle: Text(
                     'Status: ${r.status} • Late: ${r.lateMinutes}m • Early: ${r.earlyLeaveMinutes}m',
                   ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/attendance/${r.id}'),
                 ),
               );
             },
