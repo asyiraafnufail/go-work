@@ -45,5 +45,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Location is captured only during check-in and check-out to validate office geofence.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Camera is used to capture a live selfie during check-in and check-out.</string>
 </dict>
 </plist>

@@ -1,32 +1,67 @@
-import { Outlet } from 'react-router-dom';
-import { LayoutDashboard, Users, CalendarClock, ShieldCheck } from 'lucide-react';
+import { NavLink, Outlet } from 'react-router-dom';
+import { LayoutDashboard, Users, Building2, CalendarClock, ClipboardCheck, FileCheck2, LogOut } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth';
 
 export function AdminLayout() {
+  const { profile, signOut } = useAuth();
+
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-colors ${
+      isActive ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+    }`;
+
   return (
     <div className="min-h-screen flex bg-slate-50">
-      <aside className="w-60 bg-white border-r border-slate-200 p-4 hidden md:flex flex-col gap-6">
-        <div className="px-2">
-          <h1 className="text-lg font-semibold text-slate-900">Go-Work Admin</h1>
-          <p className="text-xs text-slate-500">Attendance &amp; HR</p>
+      <aside className="w-60 bg-white border-r border-slate-200 p-4 hidden md:flex flex-col justify-between">
+        <div className="space-y-6">
+          <div className="px-2">
+            <h1 className="text-lg font-semibold text-slate-900">Go-Work Admin</h1>
+            <p className="text-xs text-slate-500">{profile?.company_name ?? 'Attendance & HR'}</p>
+          </div>
+          <nav className="flex flex-col gap-1 text-sm">
+            <NavLink to="/" end className={linkClass}>
+              <LayoutDashboard className="w-4 h-4" />
+              Dashboard
+            </NavLink>
+            <NavLink to="/employees" className={linkClass}>
+              <Users className="w-4 h-4" />
+              Employees
+            </NavLink>
+            <NavLink to="/departments" className={linkClass}>
+              <Building2 className="w-4 h-4" />
+              Departments
+            </NavLink>
+            <NavLink to="/shifts" className={linkClass}>
+              <CalendarClock className="w-4 h-4" />
+              Shifts
+            </NavLink>
+            <NavLink to="/attendance" className={linkClass}>
+              <ClipboardCheck className="w-4 h-4" />
+              Attendance
+            </NavLink>
+            <NavLink to="/requests" className={linkClass}>
+              <FileCheck2 className="w-4 h-4" />
+              HR Requests
+            </NavLink>
+          </nav>
         </div>
-        <nav className="flex flex-col gap-1 text-sm">
-          <span className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-slate-900 text-white font-medium">
-            <LayoutDashboard className="w-4 h-4" />
-            Dashboard
-          </span>
-          <span className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-400">
-            <Users className="w-4 h-4" />
-            Employees (Phase 1)
-          </span>
-          <span className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-400">
-            <CalendarClock className="w-4 h-4" />
-            Shifts (Phase 2)
-          </span>
-          <span className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-400">
-            <ShieldCheck className="w-4 h-4" />
-            Security (Phase 5)
-          </span>
-        </nav>
+
+        <div className="border-t border-slate-200 pt-4 space-y-3">
+          {profile && (
+            <div className="px-2">
+              <p className="text-sm font-medium text-slate-900 truncate">{profile.full_name}</p>
+              <p className="text-xs text-slate-500">{profile.role}</p>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => signOut()}
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100"
+          >
+            <LogOut className="w-4 h-4" />
+            Sign Out
+          </button>
+        </div>
       </aside>
 
       <main className="flex-1 p-6 md:p-8">

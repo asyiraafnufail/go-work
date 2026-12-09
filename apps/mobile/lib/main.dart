@@ -19,15 +19,16 @@ Future<void> main() async {
   runApp(const ProviderScope(child: GoWorkApp()));
 }
 
-class GoWorkApp extends StatelessWidget {
+class GoWorkApp extends ConsumerWidget {
   const GoWorkApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
     return MaterialApp.router(
       title: 'Go-Work Attendance',
       theme: AppTheme.light,
-      routerConfig: appRouter,
+      routerConfig: router,
       debugShowCheckedModeBanner: false,
     );
   }

@@ -1,0 +1,157 @@
+import { useState, type FormEvent } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CalendarPlus } from 'lucide-react';
+import { shiftService } from '../services/shiftService';
+import { employeeService } from '../services/employeeService';
+import { useAuth } from '../hooks/useAuth';
+
+export function ShiftsPage() {
+  const { profile } = useAuth();
+  const queryClient = useQueryClient();
+  const isAdmin = profile?.role === 'super_admin' || profile?.role === 'hr_admin';
+
+  const [employeeId, setEmployeeId] = useState('');
+  const [templateId, setTemplateId] = useState('');
+  const [workDate, setWorkDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [error, setError] = useState<string | null>(null);
+
+  const { data: templates = [] } = useQuery({
+    queryKey: ['shift_templates'],
+    queryFn: shiftService.listTemplates,
+  });
+
+  const { data: shifts = [], isLoading } = useQuery({
+    queryKey: ['scheduled_shifts'],
+    queryFn: shiftService.listScheduledShifts,
+  });
+
+  const { data: employees = [] } = useQuery({
+    queryKey: ['employees'],
+    queryFn: employeeService.listEmployees,
+  });
+
+  const assignMutation = useMutation({
+    mutationFn: () => shiftService.assignShift(employeeId, templateId, workDate),
+    onSuccess: () => {
+      setError(null);
+      queryClient.invalidateQueries({ queryKey: ['scheduled_shifts'] });
+    },
+    onError: (err) => setError(err instanceof Error ? err.message : 'Failed to assign shift.'),
+  });
+
+  const handleAssign = (e: FormEvent) => {
+    e.preventDefault();
+    if (!employeeId || !templateId) return;
+    assignMutation.mutate();
+  };
+
+  return (
+    <div className="max-w-5xl space-y-6">
+      <div>
+        <h2 className="text-2xl font-semibold text-slate-900">Shift Management</h2>
+        <p className="text-sm text-slate-600 mt-1">Shift templates and employee schedules.</p>
+      </div>
+
+      {error && (
+        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{error}</div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {templates.map((t) => (
+          <div key={t.id} className="bg-white border border-slate-200 rounded-xl p-4">
+            <div className="flex items-center justify-between">
+              <span className="font-medium text-slate-900">{t.name}</span>
+              {t.is_overnight && (
+                <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Overnight</span>
+              )}
+            </div>
+            <p className="text-sm text-slate-600 mt-1">
+              {t.start_time.slice(0, 5)} – {t.end_time.slice(0, 5)}
+            </p>
+            <p className="text-xs text-slate-400 mt-1">Grace: {t.grace_minutes}m • Early: {t.early_checkin_minutes}m</p>
+          </div>
+        ))}
+      </div>
+
+      {isAdmin && (
+        <form onSubmit={handleAssign} className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap gap-3 items-end">
+          <div className="flex-1 min-w-44">
+            <label className="block text-xs text-slate-500 mb-1">Employee</label>
+            <select
+              required
+              value={employeeId}
+              onChange={(e) => setEmployeeId(e.target.value)}
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+            >
+              <option value="">Select employee...</option>
+              {employees.filter((e) => e.is_active).map((e) => (
+                <option key={e.id} value={e.id}>{e.full_name} ({e.employee_code})</option>
+              ))}
+            </select>
+          </div>
+          <div className="flex-1 min-w-40">
+            <label className="block text-xs text-slate-500 mb-1">Shift</label>
+            <select
+              required
+              value={templateId}
+              onChange={(e) => setTemplateId(e.target.value)}
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+            >
+              <option value="">Select shift...</option>
+              {templates.map((t) => (
+                <option key={t.id} value={t.id}>{t.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs text-slate-500 mb-1">Work Date</label>
+            <input
+              type="date"
+              required
+              value={workDate}
+              onChange={(e) => setWorkDate(e.target.value)}
+              className="px-3 py-2 border border-slate-300 rounded-lg text-sm"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={assignMutation.isPending}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-50"
+          >
+            <CalendarPlus className="w-4 h-4" />
+            Assign
+          </button>
+        </form>
+      )}
+
+      <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
+        {isLoading ? (
+          <p className="p-5 text-sm text-slate-500">Loading schedules...</p>
+        ) : (
+          <table className="w-full text-left text-sm">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th className="px-4 py-3 font-medium">Date</th>
+                <th className="px-4 py-3 font-medium">Employee</th>
+                <th className="px-4 py-3 font-medium">Shift</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              {shifts.map((s) => (
+                <tr key={s.id}>
+                  <td className="px-4 py-3 font-mono text-xs">{s.work_date}</td>
+                  <td className="px-4 py-3 font-medium text-slate-900">{s.employee_name}</td>
+                  <td className="px-4 py-3 text-slate-600">{s.shift_name}</td>
+                  <td className="px-4 py-3">
+                    <span className="px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-700">{s.status}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+}
